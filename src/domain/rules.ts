@@ -1,3 +1,4 @@
+import {configFor,publishedRoom,operatingReason,bookingConditionReason,configuredPrice,commercialAmounts,configuredBuffer,assertIntegrityTotals} from './enhancement-rules';
 import type {Booking,Database,Extra,Quote,Selection,Slot,Invoice,ReviewDecision} from './model';
 export const HOLD_MS=30*60*1000;
 export const VENUE_TZ='Asia/Colombo';
@@ -5,10 +6,12 @@ export const DEMO_PASSWORD='demo1234';
 export const ACTIVE_LOCKS=new Set(['HELD','PENDING_PAYMENT_VERIFICATION','CONFIRMED','PAYMENT_ACTION_REQUIRED']);
 export class DomainError extends Error {constructor(public code:string,message:string,public status=400){super(message)}}
 export const clock=(db:Database,real=Date.now())=>real+db.clockOffset;
-export const venueDate=(ts=Date.now())=>new Intl.DateTimeFormat('en-CA',{timeZone:VENUE_TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(ts);
+const venueDateFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:VENUE_TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+const venueTimeFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:VENUE_TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+export const venueDate=(ts=Date.now())=>venueDateFormatter.format(ts);
 export const nextDate=(date:string,days:number)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
 export const venueInstant=(date:string,time:string)=>new Date(date+'T'+time+':00+05:30').getTime();
-export const timeLabel=(ms:number)=>new Intl.DateTimeFormat('en-GB',{timeZone:VENUE_TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
+export const timeLabel=(ms:number)=>venueTimeFormatter.format(ms);
 export const money=(minor:number)=>'LKR '+(minor/100).toLocaleString('en-LK',{minimumFractionDigits:0,maximumFractionDigits:2});
 export const iso=(ms:number)=>new Date(ms).toISOString();
 export const overlap=(a:number,b:number,c:number,d:number)=>a<d&&c<b;
@@ -20,61 +23,67 @@ export function reconcile(db:Database,now=clock(db)):boolean {
 }
 export function selectionRange(selection:Pick<Selection,'date'|'start'|'duration'>){
  const from=venueInstant(selection.date,selection.start),to=from+selection.duration*3600000;
- if(!/^\d{4}-\d\d-\d\d$/.test(selection.date)||!/^\d\d:\d\d$/.test(selection.start)||!Number.isFinite(from)||!Number.isInteger(selection.duration)||selection.duration<1||selection.duration>4) throw new DomainError('INVALID_SLOT','Choose a valid date and duration (1–4 hours).');
+ if(!/^\d{4}-\d\d-\d\d$/.test(selection.date)||!/^\d\d:\d\d$/.test(selection.start)||!Number.isFinite(from)||!Number.isInteger(selection.duration)||selection.duration<1||selection.duration>12) throw new DomainError('INVALID_SLOT','Choose a valid date and duration (1–12 hours).');
  if(venueDate(from)!==selection.date||timeLabel(from)!==selection.start)throw new DomainError('INVALID_SLOT','Choose a valid calendar date and start time.');
  const mins=Number(selection.start.slice(0,2))*60+Number(selection.start.slice(3));
- if(mins<600||mins%30!==0||mins+selection.duration*60>1380)throw new DomainError('HOURS','Choose a slot within demo opening hours (10:00–23:00).');
+
  return {from,to};
 }
 export function slotReason(db:Database,s:Pick<Selection,'roomId'|'date'|'start'|'duration'|'guests'>,now=clock(db)):string|undefined {
  const room=db.rooms.find(r=>r.id===s.roomId);
- if(!room?.active)return 'Room unavailable';
+ if(!room||!publishedRoom(room))return 'Room unavailable';
  if(!Number.isInteger(s.guests)||s.guests<1||s.guests>room.capacity)return 'Exceeds room capacity';
  let from:number,to:number;
  try{({from,to}=selectionRange(s))}catch(e){return (e as Error).message}
+ const hours=operatingReason(db,s);if(hours)return hours;
  if(from<=now)return 'Past time';
+ if(from-now>configFor(db).maxAdvanceDays*86400000)return 'Outside advance booking window';
  const weekday=new Date(s.date+'T12:00:00Z').getUTCDay(), template=db.records.A07?.find(r=>r.id===((weekday===0||weekday===6)?'A07-002':'A07-001'));
  if(template?.status==='Inactive')return 'Demo slot template disabled';
- if(db.blocks.some(b=>b.roomId===s.roomId&&overlap(from,to,Date.parse(b.startAt),Date.parse(b.endAt))))return 'Maintenance block';
- const b=db.bookings.find(b=>b.roomId===s.roomId&&ACTIVE_LOCKS.has(b.status)&&!expires(b,now)&&overlap(from,to,Date.parse(b.startAt),Date.parse(b.endAt)));
+ if(db.blocks.some(b=>b.roomId===s.roomId&&overlap(from-configuredBuffer(db,s)*60000,to+configuredBuffer(db,s)*60000,Date.parse(b.startAt),Date.parse(b.endAt))))return 'Maintenance block';
+ const b=db.bookings.find(b=>b.roomId===s.roomId&&ACTIVE_LOCKS.has(b.status)&&!expires(b,now)&&overlap(from-configuredBuffer(db,s)*60000,to+configuredBuffer(db,s)*60000,Date.parse(b.startAt),Date.parse(b.endAt)));
  if(b)return b.status==='HELD'?'Temporarily held':b.status==='PENDING_PAYMENT_VERIFICATION'?'Awaiting review':'Reserved';
 }
 export function slots(db:Database,roomId:string,date:string,duration:number,guests:number,now=clock(db)):Slot[]{
  const result:Slot[]=[];
- for(let m=600;m+duration*60<=1380;m+=30){const start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');const reason=slotReason(db,{roomId,date,start,duration,guests},now);result.push({start,end:timeLabel(venueInstant(date,start)+duration*3600000),available:!reason,reason});}
+ for(let m=0;m<1440;m+=configFor(db).startIncrement){const start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');const reason=slotReason(db,{roomId,date,start,duration,guests},now);result.push({start,end:timeLabel(venueInstant(date,start)+duration*3600000),available:!reason,reason});}
  return result;
 }
-export function quote(db:Database,s:Selection):Quote{
+export function quote(db:Database,s:Selection,customerId?:string):Quote{
  const room=db.rooms.find(r=>r.id===s.roomId);
- if(!room?.active)throw new DomainError('ROOM','Room unavailable');
- selectionRange(s);
+ if(!room||!publishedRoom(room))throw new DomainError('ROOM','Room unavailable');
+ selectionRange(s);const hours=operatingReason(db,s);if(hours)throw new DomainError('HOURS',hours);
  if(!Number.isInteger(s.guests)||s.guests<1||s.guests>room.capacity)throw new DomainError('CAPACITY','Guest count exceeds room capacity.');
- const baseMinor=room.rateMinor*s.duration;
+ const baseMinor=configuredPrice(db,s,customerId);
  const extras:Quote['extras']=[];const seen=new Set<string>();
- for(const item of s.extras as Extra[]){
+ const selected=[...s.extras];for(const svc of db.services.filter(v=>v.active&&v.mandatory&&(!v.roomIds?.length||v.roomIds.includes(s.roomId))))if(!selected.some(e=>e.serviceId===svc.id))selected.push({serviceId:svc.id,quantity:1});
+ for(const item of selected as Extra[]){
   if(seen.has(item.serviceId)||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>10)throw new DomainError('SERVICE','Choose a valid quantity for each service.');
   seen.add(item.serviceId);
   const svc=db.services.find(v=>v.id===item.serviceId&&v.active);
-  if(!svc)throw new DomainError('SERVICE','An additional service is unavailable.');
-  extras.push({serviceId:svc.id,name:svc.name,quantity:item.quantity,unitMinor:svc.priceMinor,amountMinor:svc.priceMinor*item.quantity});
+  if(!svc||svc.roomIds?.length&&!svc.roomIds.includes(s.roomId)||room.serviceIds&&!room.serviceIds.includes(svc.id)||item.quantity>(svc.maxQuantity??10))throw new DomainError('SERVICE','An additional service is unavailable for this room or quantity.');
+  extras.push({serviceId:svc.id,name:svc.name,quantity:item.quantity,unitMinor:svc.priceMinor,amountMinor:svc.priceMinor*item.quantity*(svc.basis==='hour'?s.duration:svc.basis==='guest'?s.guests:1)});
  }
  const fee=db.records.A09?.find(r=>r.id==='A09-001'),feeMinor=fee?.status==='Inactive'?0:fee?.amountMinor??30000, code=s.code?.trim().toUpperCase(), taxMinor=0;
  const promo=code?db.records.A23?.find(r=>r.name.toUpperCase()===code&&r.status==='Active'&&(!r.effectiveFrom||r.effectiveFrom<=s.date)&&(!r.effectiveTo||r.effectiveTo>=s.date)):undefined;
  if(code&&!promo)throw new DomainError('PROMO','This demo promotion code is invalid or inactive.');
- const discountMinor=promo?Math.min(baseMinor,Math.max(0,promo.discountType==='fixed'?(promo.discountValue??0)*100:Math.round(baseMinor*(promo.discountValue??(code==='WELCOME10'?10:0))/100))):0;
- return {baseMinor,extras,feeMinor,discountMinor,taxMinor,totalMinor:Math.max(0,baseMinor+extras.reduce((n,x)=>n+x.amountMinor,0)+feeMinor-discountMinor),currency:'LKR',code:code||undefined};
+ const discountMinor=promo?Math.min(baseMinor,Math.max(0,promo.discountType==='fixed'?Math.round((promo.discountValue??0)*100):Math.round(baseMinor*(promo.discountValue??(code==='WELCOME10'?10:0))/100))):0;
+ const amounts=commercialAmounts(db,s,baseMinor,discountMinor,customerId),additional=amounts.lines.reduce((n,l)=>n+l.amountMinor,0);
+ const result:Quote={baseMinor,extras,feeMinor:feeMinor+additional,discountMinor:amounts.discountMinor,taxMinor,totalMinor:Math.max(0,baseMinor+extras.reduce((n,x)=>n+x.amountMinor,0)+feeMinor+additional-amounts.discountMinor),currency:'LKR',code:code||undefined,...(amounts.lines.length?{lines:amounts.lines}:{}),...(amounts.offerId?{offerId:amounts.offerId}:{})};assertIntegrityTotals(result);return result;
 }
 export function reserve(db:Database,s:Selection,customerId:string,now=clock(db),acceptedQuote?:Quote):Booking{
  reconcile(db,now);
  const c=db.customers.find(c=>c.id===customerId&&c.status==='Active'&&c.verifiedEmail);
  if(!c)throw new DomainError('ACCOUNT','A verified demo account is required.',403);
+ const condition=bookingConditionReason(db,s,customerId,now);if(condition)throw new DomainError('CONDITION',condition,403);
  const reason=slotReason(db,s,now);if(reason)throw new DomainError('CONFLICT',reason+'. Select a different time.',409);
- const {from,to}=selectionRange(s), q=quote(db,s);
+ const {from,to}=selectionRange(s), q=quote(db,s,customerId);
  // Compare line items too: a changed fee/discount must not silently cancel out.
- const fingerprint=(v:Quote)=>JSON.stringify([v.baseMinor,v.feeMinor,v.discountMinor,v.taxMinor,v.totalMinor,v.currency,v.code||'',v.extras.map(e=>[e.serviceId,e.name,e.quantity,e.unitMinor,e.amountMinor])]);
+ const fingerprint=(v:Quote)=>JSON.stringify([v.baseMinor,v.feeMinor,v.discountMinor,v.taxMinor,v.totalMinor,v.currency,v.code||'',v.extras.map(e=>[e.serviceId,e.name,e.quantity,e.unitMinor,e.amountMinor]),v.lines||[],v.offerId||'']);
  if(acceptedQuote&&fingerprint(acceptedQuote)!==fingerprint(q))throw new DomainError('QUOTE_CHANGED','The demo price changed. Review the refreshed itemized quote, then reserve again.',409);
  const id=crypto.randomUUID(),reference='TN-'+id.slice(0,8).toUpperCase();
- const b:Booking={...s,quote:q,id,reference,customerId,status:'HELD',nicStatus:'NOT_STARTED',paymentStatus:'NOT_SUBMITTED',startAt:iso(from),endAt:iso(to),heldAt:iso(now),expiresAt:iso(now+HOLD_MS)};
+ const b:Booking={...s,quote:q,id,reference,customerId,status:'HELD',nicStatus:'NOT_STARTED',paymentStatus:'NOT_SUBMITTED',startAt:iso(from),endAt:iso(to),heldAt:iso(now),expiresAt:iso(now+configFor(db).holdMinutes*60000),holdPolicy:{minutes:configFor(db).holdMinutes,warningMinutes:configFor(db).warningMinutes},identityPolicy:structuredClone(configFor(db).identity)};
+ if(q.offerId){const offer=db.enhancements?.commercial.find(r=>r.id===q.offerId);if(offer)offer.uses++}
  db.bookings.unshift(b);db.audit.unshift({id:crypto.randomUUID(),at:iso(now),actor:c.name,action:'Room held',reference});
  return b;
 }
@@ -82,8 +91,8 @@ export function requireHeld(b:Booking,now:number){
  if(b.status==='EXPIRED'||expires(b,now))throw new DomainError('EXPIRED','Your reservation has expired. Please choose another available slot.',410);
  if(b.status!=='HELD')throw new DomainError('STATE','This booking is no longer awaiting submission.',409);
 }
-export function setNic(b:Booking,outcome:'VERIFIED'|'FAILED'|'PENDING',now:number){
- requireHeld(b,now);
+export function setNic(b:Booking,outcome:'VERIFIED'|'FAILED'|'PENDING',now:number,allowCorrection=false){
+ if(!(allowCorrection&&b.status==='PAYMENT_ACTION_REQUIRED'&&Date.parse(b.startAt)>now))requireHeld(b,now);
  if(!['VERIFIED','FAILED','PENDING'].includes(outcome))throw new DomainError('NIC','Choose a valid simulated outcome.');
  b.nicStatus=outcome;return b;
 }

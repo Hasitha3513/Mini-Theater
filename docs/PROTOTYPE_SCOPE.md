@@ -1,6 +1,6 @@
 # Prototype scope
 
-CN-07 final delivery. Existing frontend preserved; no new major features. All behavior is
+Historical CN-07 final delivery (see the EH01 update below for current extensions). Existing frontend preserved; no new major features. All behavior is
 fictional and browser-local. “Fully simulated” means the specified demo behavior works,
 not a real business service or production-approved policy.
 
@@ -26,3 +26,19 @@ No staff-created booking or movie-content management is authorized by this proto
 Historical approvals and the open production decision registers remain unchanged.
 See MODULE_INVENTORY.md for individual module classifications and KNOWN_LIMITATIONS.md
 for unresolved issues. Do not present representative catalogue saves as full automation.
+
+
+## EH01 / WP01 current extension
+
+The historical table above describes the CN-07 baseline. EH01 supersedes its fixed-hour,
+profile/media/calendar and pricing limitations at bounded demo depth: full synthetic
+profiles/360/restrictions; configured new holds and identity requirements; room draft/
+publication/galleries; real native SVG editor/published viewer; canonical asset inventory;
+reasoned booking operations; day/week/month/timeline/room calendars; operating hours/
+closures/buffers; deterministic scoped prices/offers/fees/charges/services/conditions.
+Accepted quotes/deadlines/invoices remain protected. No refund posting or real service.
+Video is a synthetic storyboard, not uploaded playback. Full coverage and specific
+limitations are in enhancements/EH_TRACEABILITY.md and EH_WP01_HANDOFF.md.
+
+EH-15 and EH-18–22 plus full EH-23 A–P configuration centre remain WP02. Only the
+shared typed configuration/migration/evaluator foundation is delivered for EH-23.

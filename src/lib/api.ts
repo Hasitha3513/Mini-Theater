@@ -1,3 +1,4 @@
+import type {EnhancementConfig} from '../domain/enhancement-model';
 import {useUI} from '../app/store';
 import {QueryClient} from '@tanstack/react-query';
 import type {Booking,Database,ModuleRecord,Persona,Quote,Room,Selection,Service,Slot,Invoice,ReviewDecision,Customer,AccountMeta} from '../domain/model';
@@ -13,7 +14,7 @@ export const queryClient=new QueryClient({defaultOptions:{queries:{retry:false,r
 export const refresh=()=>queryClient.invalidateQueries();
 export const servicesApi={
  marketing:()=>api<{advertisements:ModuleRecord[];offers:ModuleRecord[];codes:ModuleRecord[];tiers:ModuleRecord[];rewards:ModuleRecord[]}>('/marketing'),
- context:()=>api<{now:number;rooms:Room[];services:Service[]}>('/context'),
+ context:()=>api<{now:number;rooms:Room[];services:Service[];config:EnhancementConfig}>('/context'),
  rooms:()=>api<Room[]>('/rooms'),
  room:(id:string)=>api<Room>('/rooms/'+id),
  slots:(s:Pick<Selection,'roomId'|'date'|'duration'|'guests'>)=>api<Slot[]>('/availability?'+new URLSearchParams({roomId:s.roomId,date:s.date,duration:String(s.duration),guests:String(s.guests)})),
@@ -24,8 +25,8 @@ export const servicesApi={
  identity:(id:string,outcome:string)=>api<Booking>('/bookings/'+id+'/identity','POST',{outcome}),
  bank:(id:string)=>api<{bank:string;branch:string;holder:string;account:string;reference:string;totalMinor:number;expiresAt:string}>('/bookings/'+id+'/payment-instructions'),
  proof:(id:string,x:unknown)=>api<Booking>('/bookings/'+id+'/slips','POST',x),
- dashboard:()=>api<Pick<Database,'rooms'|'customers'|'bookings'|'audit'|'blocks'>&{now:number}>('/dashboard'),
- module:(id:string)=>api<{records:ModuleRecord[];editable:boolean;creatable:boolean}>('/admin/modules/'+id),
+ dashboard:()=>api<Pick<Database,'rooms'|'customers'|'bookings'|'audit'|'blocks'>&{now:number;approvedIncomeMinor:number;holdMinutes:number}>('/dashboard'),
+ module:(id:string)=>api<{records:ModuleRecord[];editable:boolean;creatable:boolean;holdMinutes:number}>('/admin/modules/'+id),
  update:(module:string,id:string,x:Partial<ModuleRecord>)=>api<ModuleRecord>('/admin/modules/'+module+'/'+id,'PATCH',x),
  review:(id:string,decision:ReviewDecision,reason:string)=>api<Booking>('/bookings/'+id+'/review','POST',{decision,reason}),
  invoices:()=>api<Invoice[]>('/invoices'),

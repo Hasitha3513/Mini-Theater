@@ -115,7 +115,8 @@ describe('CN-03 connected workflow regressions',()=>{
   await req('/account/profile','PATCH',{name:'Asha Updated Demo'},demo);
   expect((await req('/demo/customer-session','POST',{customerId:'customer-demo'})).data.name).toBe('Asha Updated Demo');
   expect((await req('/auth/google','POST',{})).data.name).toBe('Asha Updated Demo');
-  await req('/admin/operations/A12/customer-demo','POST',{status:'Suspended'},admin);
+  expect((await req('/admin/operations/A12/customer-demo','POST',{status:'Suspended'},admin)).status).toBe(400);
+  await req('/admin/operations/A12/customer-demo','POST',{status:'Suspended',reason:'Fictional review restriction'},admin);
   expect((await req('/auth/google','POST',{})).status).toBe(403);
   expect((await req('/demo/customer-session','POST',{customerId:'customer-demo'})).status).toBe(403);
   expect((await req('/auth/login','POST',{email:'asha@example.test',password:'demo1234'})).status).toBe(401);

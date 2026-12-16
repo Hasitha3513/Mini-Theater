@@ -1,0 +1,9 @@
+import type {LayoutKind,LayoutObject,LayoutPlan} from './enhancement-model';
+export const objectSizes:Record<LayoutKind,[number,number,string]>={screen:[500,30,'#57849a'],chair:[60,65,'#bc965e'],sofa:[150,70,'#b28a64'],recliner:[80,100,'#b28a64'],table:[90,60,'#69998a'],entrance:[90,25,'#4e9489'],exit:[90,25,'#4e9489'],speaker:[35,45,'#728695'],equipment:[65,55,'#728695'],furniture:[100,70,'#a48b72'],walkway:[180,70,'#b0bfc3']};
+export function boundObject(o:LayoutObject,p:Pick<LayoutPlan,'width'|'height'>,snap=0):LayoutObject{
+ let width=Math.min(p.width,Math.max(10,o.width)),height=Math.min(p.height,Math.max(10,o.height));const rotation=((o.rotation%360)+360)%360,a=rotation*Math.PI/180;let bw=Math.abs(Math.cos(a)*width)+Math.abs(Math.sin(a)*height),bh=Math.abs(Math.sin(a)*width)+Math.abs(Math.cos(a)*height);const factor=Math.min(1,p.width/bw,p.height/bh);width*=factor;height*=factor;bw*=factor;bh*=factor;
+ const dx=Math.max(0,(bw-width)/2),dy=Math.max(0,(bh-height)/2),x=snap?Math.round(o.x/snap)*snap:o.x,y=snap?Math.round(o.y/snap)*snap:o.y;
+ return {...o,width,height,rotation,x:Math.max(dx,Math.min(p.width-width-dx,x)),y:Math.max(dy,Math.min(p.height-height-dy,y))};
+}
+export function newLayoutObject(kind:LayoutKind,p:LayoutPlan):LayoutObject{const [width,height,fill]=objectSizes[kind];return boundObject({id:crypto.randomUUID(),kind,label:kind.charAt(0).toUpperCase()+kind.slice(1),x:kind==='screen'?50:50+(Math.max(0,p.objects.length-(p.objects.some(o=>o.kind==='screen')?1:0))%4)*180,y:kind==='screen'?30:180+Math.floor(Math.max(0,p.objects.length-(p.objects.some(o=>o.kind==='screen')?1:0))/4)*150,width,height,rotation:0,fill},p,50)}
+export function duplicateObjects(p:LayoutPlan,ids:string[]):LayoutPlan{return {...p,objects:[...p.objects,...p.objects.filter(o=>ids.includes(o.id)).map(o=>boundObject({...o,id:crypto.randomUUID(),x:o.x+50,y:o.y+50,label:o.label+' copy'},p))]}}

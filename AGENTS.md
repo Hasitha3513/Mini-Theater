@@ -58,3 +58,17 @@ Final prototype: docs/FINAL_DELIVERY_REPORT.md, docs/FINAL_TRACEABILITY.md, docs
 - No destructive Git operations, commits/pushes/merges, publishing or deployments
   without explicit authorization. Delivery ZIP excludes dependencies, caches,
   Git/editor/private directories, temporary files and sensitive material.
+
+
+## Rapid enhancement continuation (EH01 / WP01)
+- Latest owner-approved scope/rules: docs/enhancements/EH_ESSENTIAL_BASELINE.md and
+  EH_DECISIONS.md. Q1–Q3 are confirmed provisional demo choices, not production policy.
+  Original D-EH01–D-EH11 definitions remain unavailable; do not reconstruct them.
+- Current enhancement branch: feat/theater-new-enhancements. Preserve main; no push,
+  merge or deployment. WP01 commit explicitly authorized by the rapid EH01 request.
+- Shared schema-2 canonical repository/migration/evaluators and asset/layout IDs must
+  remain the integration boundary. Preserve old expiry/accepted quotes/invoices and
+  identity-policy snapshots. No refund posting through cancellation or adjustment.
+- EH-15, EH-18–22 and full EH-23 settings centre remain WP02; do not describe existing
+  representative catalogues as completed enhancement engines. See WP01 handoff and
+  traceability for actual tests, screenshots, limitations and continuation boundaries.

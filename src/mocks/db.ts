@@ -1,15 +1,17 @@
 import type {Database,Persona} from '../domain/model';
 import {clock,DomainError,reconcile,ensureInvoices} from '../domain/rules';
 import {seed} from '../domain/seed';
+import {migrateEnhancements} from '../domain/enhancement-migration';
 export const STORAGE_KEY='theater-new:demo-data:v1';
-export function save(db:Database){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}catch{throw new DomainError('STORAGE','Demo storage could not be saved. Free browser storage or reset demo.',507)}}
+export function save(db:Database){try{const text=JSON.stringify(db);if(text.length>3500000)throw Error('storage size');localStorage.setItem(STORAGE_KEY,text)}catch{throw new DomainError('STORAGE','Demo storage could not be saved. Free browser storage or reset demo.',507)}}
 export function read():Database{
  const text=localStorage.getItem(STORAGE_KEY);
- if(!text){const db=seed();ensureInvoices(db);save(db);return db}
+ if(!text){const db=seed();ensureInvoices(db);migrateEnhancements(db);save(db);return db}
  let db:Database;
- try{db=JSON.parse(text);if(db.schema!==1||!Array.isArray(db.rooms)||!Array.isArray(db.bookings)||!Array.isArray(db.customers)||!Number.isFinite(db.clockOffset))throw Error('schema');}
+ try{db=JSON.parse(text);if(![1,2].includes(db.schema)||!Array.isArray(db.rooms)||!Array.isArray(db.bookings)||!Array.isArray(db.customers)||!Number.isFinite(db.clockOffset))throw Error('schema');}
  catch{throw new DomainError('STORAGE','Demo data is incompatible. Use the explicit administrator demo reset.',409)}
- const changed=reconcile(db,clock(db));if(ensureInvoices(db)||changed)save(db);
+ let migrated=false;try{if(db.schema===1){localStorage.setItem(STORAGE_KEY+':pre-enhancements',text!)}migrated=migrateEnhancements(db)}catch{throw new DomainError('STORAGE','Existing demo data could not be migrated safely; it was retained. Export or reset explicitly.',409)}
+ const changed=reconcile(db,clock(db));if(ensureInvoices(db)||changed||migrated)save(db);
  return db;
 }
 export function actor(request:Request,db?:Database):Persona{

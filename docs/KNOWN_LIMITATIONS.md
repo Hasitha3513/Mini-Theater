@@ -32,13 +32,22 @@ zero tax and simple ASCII-safe text; no legal invoice/accounting certification o
 printer test. Expiry is timestamp-based; submitted review/correction retains the interval
 under provisional rules, not a production SLA/refund promise.
 
-One original generated room concept image per room; galleries are deliberately simple.
-Profile name/preferences are editable, other profile/security functions simplified.
-Availability is per-room, not a catalogue-wide date filter. Calendar is an agenda,
-not a complete day/week/month scheduling timeline. Hours/durations and many commercial
-policies remain fixed demo defaults. Charges, campaigns, tier rules, referrals, content,
-media, users/roles and settings include representative catalogue records; saving them
-must not be described as enterprise automation. Referrals have no actual attribution
+EH01 now provides editable published galleries, synthetic full profiles, native SVG
+layouts, inventory, five calendar views, configured hours/durations and commercial rules.
+Availability remains per-room, not a catalogue-wide date filter. Video is an explicitly
+synthetic storyboard, not file playback/upload. Small consent-gated raster images only;
+no cloud media/storage. Categories are labels rather than a separate taxonomy engine.
+Pricing preview uses saved active rules. Offer reserved-use counts include accepted holds
+and are not restored on expiry/cancellation. Extensions remain disabled by owner choice.
+Synthetic password changes update an indicator; the public demo password stays demo1234.
+Single-origin browser storage has no transactional multi-writer guarantees. Sampled
+axe scans do not validate all custom SVG colors or assistive-technology interactions.
+
+WP02 advanced campaigns, tier/referral rules, structured CMS/hero and full settings remain
+representative/unfinished; saving old catalogue rows is not those new engines. Refund
+reference types do not implement refunds. Cancellation/completion preserve approved
+invoice/revenue facts; adjustment proposals do not change financial records. See
+[EH01 handoff](enhancements/EH_WP01_HANDOFF.md) for full boundaries. Referrals have no actual attribution
 or payout. Support has basic enquiries/status, not threaded replies or external sending.
 
 Unresolved production policies and missing historical register details remain in

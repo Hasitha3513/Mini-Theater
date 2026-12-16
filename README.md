@@ -40,7 +40,28 @@ Super administrator → Demo tools → Reset fictional data → confirm. The pre
 include held, pending, rejected, expired and confirmed bookings. Reset erases demo changes.
 Use [the 28-minute guide](docs/CLIENT_DEMO_GUIDE.md), starting from freshly reset data.
 
-## Delivery and acceptance
+## Rapid EH01 / WP01 enhancement update
+
+The new shared operations workspace is at `/admin/operations/rooms` (super administrator;
+use **Operations workspace** in the sidebar footer). It includes room/media publication,
+native SVG layouts, inventory, customer 360, booking operations, hours/closures, commercial
+rules, services, conditions and reservation/identity configuration. Customer profile,
+room galleries/layouts, calendar and checkout use those same fictional records.
+
+[WP01 handoff](docs/enhancements/EH_WP01_HANDOFF.md) records current results and limits;
+[traceability](docs/enhancements/EH_TRACEABILITY.md) distinguishes all23 enhancement groups.
+Build/typecheck and **55 unit/request tests**, **16 original browser groups** and
+**13 enhancement browser groups** pass. Targeted checks cover 56 responsive measurements
+and6 sampled axe scans; no full accessibility certification. Run the new browser suite
+with `node tests/eh01_browser_e2e.cjs` and externally provisioned Playwright/Chromium/axe.
+
+Version1 data migrates additively to schema2 with a local recovery copy; reset removes
+that copy and restores compatible fixtures. Same-origin/one-writer demo limits remain.
+No new dependencies. Video is a synthetic storyboard. Refunds, advanced ads/loyalty/
+referrals/CMS/hero and full A–P settings remain WP02. Historical CN-07 delivery/acceptance
+below predates this enhancement and its ZIP has not been rebuilt or republished.
+
+## Historical delivery and acceptance
 
 - [Final delivery](docs/FINAL_DELIVERY_REPORT.md): package contents and final results.
 - [Current acceptance](docs/ACCEPTANCE_REPORT.md): CN-06 findings and CN-07 corrections.

@@ -64,3 +64,14 @@ without claiming legal clearance.
 Vitest tests domain and MSW request integration. Existing standalone Playwright scripts
 are optional external QA, not app dependencies. No ESLint or component runner exists.
 No FullCalendar, backend, database, real OAuth, banking, payment, NIC or messaging API.
+
+
+## EH01 / WP01 update — 16 December 2026
+
+No package/lockfile changes or additional dependencies. Native SVG/React supplies the
+interactive 2D editor/viewer; existing Radix primitives, DayPicker, Query and Zod remain
+in use. Schema2 adds typed enhancement state to the same local repository with additive
+migration/recovery, shared availability/pricing/conditions, configuration history and
+published/draft layouts/media. New handlers retain the existing MSW role and persistence
+boundaries. See enhancements/EH_WP01_HANDOFF.md for actual executed validation: 55 tests
+in3 files plus external browser suites; ESLint/component suites remain unconfigured.

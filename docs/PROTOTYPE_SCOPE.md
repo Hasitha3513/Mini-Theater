@@ -69,3 +69,9 @@ expanded guided demonstration: broader room-media upload and original enhancemen
 individual-field reconciliation remain partial/unverified. No production/deployment
 scope added. Consult enhancements/EH03_FINAL_REPORT.md for the current evidence rather
 than treating historical CN-07/EH01/EH02 counts as fresh acceptance.
+
+
+Full integration recovery preserves original39 modules and all23 bounded enhancement
+representations. Actual historical business version1 data upgrades to version2 without
+reset; fresh and actual-fixture integration evidence is in enhancements/FULL_INTEGRATION_REPORT.md.
+Original master settings fields remain unverified; no production scope expansion.

@@ -105,3 +105,14 @@ Final prototype: docs/FINAL_DELIVERY_REPORT.md, docs/FINAL_TRACEABILITY.md, docs
 - Exclude private governance/credentials/sensitive files, ignored evidence/caches/builds/
   dependencies/ZIPs from Git. Preserve local artifacts. Push is source delivery only,
   not website deployment. Stop after the report and verified branch synchronization.
+
+## Full integration recovery — THEATER-NEW-FULL-INTEGRATION-001
+- Current task authorizes commit and non-force upstream push only on
+  `fix/theater-new-full-integration`. Preserve main and the enhancement branch.
+- Read docs/enhancements/FULL_INTEGRATION_REPORT.md for reconciliation and current
+  verification. Business storage revision2 upgrades recognized earlier revision1
+  additively; stage and validate before commit and verify an original recovery snapshot.
+- Never seed/reset as migration fallback. Preserve unknown fields and accepted records.
+  Private actual-browser exports and evidence stay ignored and must never be pushed.
+- Optional private-fixture tests use THEATER_NEW_RECOVERY_FIXTURE; run in isolated
+  storage, never the user's browser profile. Missing master fields remain unverified.

@@ -12,8 +12,8 @@
   promise. No dependency patch, API monkeypatch or global error suppression is shipped.
   Use a prepared localhost/secure origin with the worker enabled and one writer tab.
   A genuine startup failure displays the existing local-mock error rather than using a
-  real API. If needed close stale tabs, clear this origin’s site data and restart/reset
-  (this intentionally discards local demo records). Recheck before presentation.
+  real API. Close stale tabs and restart before presentation. Export saved data before any
+  separately authorized reset; never clear data as an automatic migration remedy.
 - **DEF-04 remains:** Zod comment annotation warnings and main chunk >500KB; build passes.
 - No ESLint or dedicated component suite. Screen-reader, physical-device/printer,
   Firefox/Safari, complete zoom/text-spacing and formal WCAG 2.2 AA audits outstanding.
@@ -86,3 +86,15 @@ new reservations cannot bypass current hours, closures, conflicts or past-date c
 Known nonblocking build/MSW warnings, local-only concurrency/storage limits, representative
 legacy catalogues, settings-field reconciliation and full assistive-technology/cross-browser
 certification remain as documented. No real banking/identity/customer information is used.
+
+
+## Full integration recovery update
+
+The actual early EH02 version1 settings/array mismatch is corrected by versioned additive
+business revision2 migration. Verified private recovery export, field-by-field preservation,
+actual browser recovery and migrated integration results are recorded in
+[the current report](enhancements/FULL_INTEGRATION_REPORT.md). Supported historical data
+is not replaced by seeds. Unknown versions, missing historical collections and invalid
+references remain blocked with export/recovery guidance. Automatic reconstruction of
+arbitrary damaged records is deliberately unsupported. Recovery copies consume browser
+quota; failure to verify one blocks migration save. Exported raw records remain private.

@@ -7,6 +7,18 @@ and business operations. A single fictional booking flows from customer selectio
 staff review, confirmation, invoice and dashboards. All identity, payment and account
 operations are simulated. Secondary business modules show representative interactions.”
 
+## Existing saved-data recovery
+
+Use `fix/theater-new-full-integration`. Existing original/EH01/earlier EH02 storage is
+upgraded additively with a verified recovery snapshot; no reset is required. The affected
+actual browser was recovered and its exported records checked against the original.
+If recovery blocks, use **Export original saved data** in the error panel, retain the
+private JSON and report its failure path. Never publish that export or clear storage as
+a repair. Demo tools provides the same full-repository export after successful loading.
+Existing refund/referral programmes can remain disabled by saved settings; explicitly
+activate them in the configuration centre before demonstrating those optional scenarios.
+The normal booking flow does not require resetting the user's records.
+
 ## Prepare before presenting
 
 1. Extract the ZIP and open a terminal in its root. Use Node 22.12+ and npm.

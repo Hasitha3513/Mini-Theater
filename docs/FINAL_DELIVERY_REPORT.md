@@ -106,3 +106,11 @@ Do not connect real systems or elevate demo defaults to client-approved producti
 The open decision register remains unchanged. Repository is on master without a HEAD
 commit; existing project files remain untracked. No user changes overwritten, staging,
 commit, push or deployment performed.
+
+
+## Current integration delivery
+
+THEATER-NEW-FULL-INTEGRATION-001: source delivery on fix/theater-new-full-integration;
+main and feat/theater-new-enhancements preserved. Current recovery, reconciliation,
+coverage, tests, limitations and evidence: enhancements/FULL_INTEGRATION_REPORT.md.
+Earlier package/ZIP results remain historical. No new deployment or ZIP is produced.

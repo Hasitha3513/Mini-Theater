@@ -30,7 +30,7 @@ See ACCEPTANCE_REPORT.md for fresh results and KNOWN_LIMITATIONS.md for boundari
 | A15 | Payment Management | `/admin/payments` | FULLY SIMULATED | Linked payments, amount, status, reference and booking review. Fictional proof/transfer records only. |
 | A16 | Payment Verification Management | `/admin/payment-verification` | FULLY SIMULATED | Proof inspection, approve/reject/request-info/closure and history. No real bank reconciliation; correction retention is provisional demo policy. |
 | A17 | Invoice Management | `/admin/invoices` | FULLY SIMULATED | Linked immutable invoice, view/PDF/print. Fictional zero-tax invoice; no legal/fiscal certification. |
-| A18 | Transaction Management | `/admin/transactions` | PARTIALLY IMPLEMENTED | Approved invoice transactions plus other income/expenses. No real refund/reconciliation/accounting lifecycle. |
+| A18 | Transaction Management | `/admin/transactions` | PARTIALLY IMPLEMENTED | Approved invoice transactions, other income/expenses and separate completed refund transactions. Simulated lifecycle only; no real reconciliation/accounting. |
 | A19 | Advertisement Management | `/admin/advertisements` | FULLY SIMULATED | Legacy examples retained; `/admin/operations/advertisements` manages scheduled published placements, targeting/frequency/CTA and simulated metrics. No actual analytics. |
 | A20 | Offer Management | `/admin/offers` | FULLY SIMULATED | Published scoped offers reach homepage/rooms/offers/calendar/date/time-slot markers and shared pricing. Eligibility checked per selection. |
 | A21 | Promotion Management | `/admin/promotions` | REPRESENTATIVE INTERACTION | Campaign catalogue create/edit/status. No campaign execution/performance attribution. |
@@ -79,3 +79,8 @@ canonical forms, but duplicate navigation items are removed. Customer additions:
 `/account/profile` and existing transactions/notifications. Rooms expose published media/
 SVG, offer dates/slots and configured booking flow. Settings A–P are categories within
 one centre; see enhancements/EH02_SETTINGS_REGISTER.md for exact implemented fields.
+
+
+Full integration revalidation: all39 routes above rendered populated screens both on fresh
+fixtures and an isolated copy of the actual migrated browser repository. Classification
+boundaries remain unchanged. Current evidence: enhancements/FULL_INTEGRATION_REPORT.md.

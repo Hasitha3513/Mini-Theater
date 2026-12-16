@@ -1,19 +1,11 @@
 import type {Database,Selection} from './model';
 import type {BusinessState,BusinessSettings,Publication,PointEvent,Referral,Refund} from './business-model';
-import {DEFAULT_BUSINESS,businessSettingsSchema} from './business-model';
+import {DEFAULT_BUSINESS} from './business-model';
 import {clock,iso,venueDate,DomainError} from './rules';
 export const business=(db:Database)=>db.enhancements?.business;
 export const settingsFor=(db:Database)=>business(db)?.settings||DEFAULT_BUSINESS;
 export const referralCode=(id:string)=>'REF-'+id.slice(-8).toUpperCase();
-export function migrateBusiness(db:Database){
- const e=db.enhancements;if(!e)throw Error('Enhancement foundation required');
- if(e.business){if(e.business.version!==1||!businessSettingsSchema.safeParse(e.business.settings).success||!['processedBookings','benefits','refunds','refundLedger','points','rewardEvents','referrals','advertisements','content','hero','metrics','notifications','history'].every(k=>Array.isArray((e.business as unknown as Record<string,unknown>)[k])))throw Error('Invalid business state');return false}
- const settings=structuredClone(DEFAULT_BUSINESS);
- settings.loyalty.rewards=(db.records.A25||[]).map(r=>({id:r.id,name:r.name,description:r.detail,points:r.points??(parseInt(r.value||'',10)||100),limit:1,benefitType:'Experience',valueMinor:0,serviceId:'',validDays:365,from:'',to:'',active:r.status==='Active'}));
- const points:PointEvent[]=db.bookings.flatMap(b=>b.invoice&&b.paymentStatus==='APPROVED'?[{id:'earn:'+b.id,customerId:b.customerId,bookingId:b.id,reference:b.reference,points:Math.floor(b.invoice.paidMinor/10000),at:b.invoice.issuedAt,kind:'Legacy earn' as const}]:[]);
- e.business={version:1,processedBookings:db.bookings.filter(b=>b.invoice&&b.paymentStatus==='APPROVED').map(b=>b.id),benefits:[],settings,settingsVersion:1,history:[],refunds:[],refundLedger:[],points,rewardEvents:Object.entries(db.accountMeta||{}).flatMap(([customerId,m])=>m.redemptions.map(r=>({...r,customerId}))),referrals:[],advertisements:[],content:[],hero:[],metrics:[],notifications:[]};
- return true;
-}
+export {migrateBusinessState as migrateBusiness} from './business-migration';
 export function isPublished<T>(p:Publication<T>,now:number){const d=venueDate(now);return !!p.published&&!p.archived&&(!p.publishedFrom||p.publishedFrom<=d)&&(!p.publishedTo||p.publishedTo>=d)}
 /** FIFO consumption: expiry affects only unspent lots; reversal debt is explicit. */
 function pointAvailability(events:PointEvent[],redemptions:BusinessState['rewardEvents'],now:number){

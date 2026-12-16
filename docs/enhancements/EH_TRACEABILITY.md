@@ -64,3 +64,11 @@ No missing historical master fields or production approvals were reconstructed. 
 remains partial at broader media-management depth, and EH-23 remains partial/unverified
 for exact original settings fields. All other rows describe bounded mock functionality,
 not every possible original requirement/action permutation or a production completion.
+
+
+## Full integration revalidation
+
+Integration branch fix/theater-new-full-integration preserves this coverage and its
+partial/unverified boundaries. All20 named INT scenarios pass on both fresh and actual
+earlier browser data after additive migration; original39 routes are retained. See
+FULL_INTEGRATION_REPORT.md for current results and exact migration preservation evidence.

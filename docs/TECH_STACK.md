@@ -97,3 +97,9 @@ shared eligible offer names; the existing room gallery reuses SafeVisual/local W
 Availability preserves buffers from either adjacent allocation. SVG ink is derived from
 fill luminance. Existing Vitest/MSW and external Playwright/axe validate the integration;
 current executed counts and limits are in enhancements/EH03_FINAL_REPORT.md.
+
+
+Full integration recovery (16 December2026): approved dependencies unchanged, tested
+Node24.22.0/npm11.19.1. Root schema2/enhancement1/business2; explicit historical migration,
+staged validation and verified raw recovery snapshots. Whole-repository export is separate
+from configuration-only export. See enhancements/FULL_INTEGRATION_REPORT.md.

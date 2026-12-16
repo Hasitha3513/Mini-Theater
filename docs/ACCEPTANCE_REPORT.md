@@ -85,3 +85,12 @@ classified in MODULE_INVENTORY.md. No unverified advanced feature is promoted to
 Source fixes are limited to the two mock/UI defects and their regression tests.
 Package integrity and exclusions are recorded in DELIVERY_PACKAGE.md; known limits and
 future production boundaries are in KNOWN_LIMITATIONS.md and PROTOTYPE_SCOPE.md.
+
+
+## Full integration acceptance —16 December2026
+
+Current status CONDITIONALLY READY. See enhancements/FULL_INTEGRATION_REPORT.md for107
+fresh automated tests,22 actual migrated-fixture tests including INT-01–20, browser
+regressions, all39 routes and preserved actual data. This supersedes only older execution
+counts, not approved scope or unresolved limitations. No complete accessibility or
+master-settings completeness claim.

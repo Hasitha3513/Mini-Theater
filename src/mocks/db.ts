@@ -10,7 +10,10 @@ export function read():Database{
  let db:Database;
  try{db=JSON.parse(text);if(![1,2].includes(db.schema)||!Array.isArray(db.rooms)||!Array.isArray(db.bookings)||!Array.isArray(db.customers)||!Number.isFinite(db.clockOffset))throw Error('schema');}
  catch{throw new DomainError('STORAGE','Demo data is incompatible. Use the explicit administrator demo reset.',409)}
- const invoicesAdded=ensureInvoices(db);let migrated=false;try{if(db.schema===2&&!db.enhancements?.business&&!localStorage.getItem(STORAGE_KEY+':pre-business'))localStorage.setItem(STORAGE_KEY+':pre-business',text!);if(db.schema===1){localStorage.setItem(STORAGE_KEY+':pre-enhancements',text!)}migrated=migrateEnhancements(db)}catch{throw new DomainError('STORAGE','Existing demo data could not be migrated safely; it was retained. Export or reset explicitly.',409)}
+ let invoicesAdded=false,migrated=false;
+ try{invoicesAdded=ensureInvoices(db);migrated=migrateEnhancements(db)}catch(error){throw new DomainError('STORAGE','Saved data was retained. Migration requires recovery: '+(error instanceof Error?error.message:'invalid saved structure')+'. Export the original data before recovery.',409)}
+ // Verify an immutable original snapshot before committing any migration.
+ if(invoicesAdded||migrated){try{let hash=2166136261;for(let i=0;i<text.length;i++)hash=Math.imul(hash^text.charCodeAt(i),16777619);const key=STORAGE_KEY+':recovery:'+text.length+':'+(hash>>>0).toString(16);const existing=localStorage.getItem(key);if(existing!==null&&existing!==text)throw Error('Recovery key collision');if(existing===null)localStorage.setItem(key,text);if(localStorage.getItem(key)!==text)throw Error('Recovery verification failed');const legacyKey=JSON.parse(text).schema===1?STORAGE_KEY+':pre-enhancements':!JSON.parse(text).enhancements?.business?STORAGE_KEY+':pre-business':null;if(legacyKey&&!localStorage.getItem(legacyKey))localStorage.setItem(legacyKey,text)}catch{throw new DomainError('STORAGE','Original data retained: a verified recovery snapshot could not be saved. Export your data and free browser storage before retrying.',507)}}
  const changed=reconcile(db,clock(db));if(invoicesAdded||changed||migrated)save(db);
  return db;
 }

@@ -40,6 +40,25 @@ Super administrator → Demo tools → Reset fictional data → confirm. The pre
 include held, pending, rejected, expired and confirmed bookings. Reset erases demo changes.
 Use [the 28-minute guide](docs/CLIENT_DEMO_GUIDE.md), starting from freshly reset data.
 
+## Full integration and migration recovery
+
+Current branch: `fix/theater-new-full-integration`. See the
+[full integration report](docs/enhancements/FULL_INTEGRATION_REPORT.md) for the actual
+browser-data recovery, original/enhancement reconciliation,107 fresh tests, all20 migrated
+integration scenarios and current browser evidence. Main and enhancement history remain
+preserved. No dependency or framework change.
+
+The previously failing early EH02 repository now migrates additively to business revision2.
+A verified original storage snapshot precedes migration save. Never clear site data or
+reset to resolve migration errors: use **Export original saved data** in the error panel
+or Demo tools, keep that private file, and investigate the reported path. No automatic
+reset occurs. Existing deadlines, invoices, point history and configured false values stay
+unchanged. Whole-data recovery export differs from the settings-only configuration export.
+
+Readiness remains **CONDITIONALLY READY**: missing original enhancement master fields,
+representative modules and documented production limitations are not claimed complete.
+Older reports below describe their historical package results.
+
 ## EH03 final enhancement delivery
 
 Current readiness and all20 mandatory integration results:
@@ -48,7 +67,7 @@ Current readiness and all20 mandatory integration results:
 [screens/navigation/data/API inventory](docs/enhancements/EH03_ARCHITECTURE_INVENTORY.md)
 and [updated28-minute demo guide](docs/CLIENT_DEMO_GUIDE.md).
 
-Use branch `feat/theater-new-enhancements`. EH03 groups the operations navigation,
+Historical EH03 branch: `feat/theater-new-enhancements`. EH03 groups the operations navigation,
 connects shared offer eligibility to actual time slots, plays the existing original
 synthetic room video, protects both reservations' turnaround buffers and improves
 SVG label contrast/error headings/native accessible gallery labels. No dependency change.
@@ -72,7 +91,7 @@ use **Operations workspace**; customers use `/account/refunds`, `/account/loyalt
 Original enhancement master Section23 fields are still unavailable; the owner authorized
 a labelled fallback. Do not claim exact master-field or production completeness.
 
-Current CLI: **77 unit/request tests**, typecheck and build pass. Final browser results
+Historical EH02 CLI: **77 unit/request tests**, typecheck and build pass. Final browser results
 and local screenshot paths are in the WP02 handoff. No dependency/lockfile changes.
 The original small synthetic silent WebM is local; no actual payments/refunds, external
 identity/banking/auth/email/SMS/analytics or cloud storage. ESLint/component suites remain

@@ -1,0 +1,60 @@
+# Theater New — rapid prototype
+- Read the approved THEATER-NEW_Rapid_Three-Day_Prototype_Baseline.md, original
+  master requirements, P00/P01 records, ED-01–ED-10, and provisional/pending/
+  deferred registers before coding. Historical P00/P01 stay closed; reconcile
+  approved records with proposed P01-BD/PD and open CV/DF indexes; no invented
+  entries or approvals. Latest explicit approval wins. Preserve prior records.
+- Work in one React/TS/Vite SPA, public/customer/admin route areas. React Router,
+  Tailwind + shadcn/ui, Lucide, Motion, Zustand, TanStack Query, MSW, RHF/Zod,
+  TanStack Table, Recharts, DayPicker/date-fns; FullCalendar Standard only if
+  needed. Reuse approved lockfile and existing dependencies. No Figma, backend,
+  database, real auth, NIC/payment/bank/email service, or real personal data.
+- P0 before P1: full customer booking/30-minute hold/expiry/NIC/slip review/
+  confirmation/invoice/history + linked admin dashboard. No staff-assisted booking
+  creation or movie-content management. Maintain 39/39 original admin modules
+  with separate reachable routes, meaningful seed data and representative actions.
+- Single mock repository, typed handlers, centralized state/expiry/overlap/quote/
+  status/role guards. Use absolute expiry and verify timing at submit. Preserve
+  pending-review lock per approved rule. Approval is idempotent and updates all
+  linked records once. Use fictional data, masked identity, simulated notifications.
+- All uncertain business rules marked TBD or explicitly provisional demo config;
+  never claim production approval. If a proposed fallback conflicts with original
+  decisions, use approved rule; if material unresolved conflict prevents P0, report
+  it and request clarification instead of silently inventing policy.
+- Medium/high-fidelity React screens only. Reuse table/form/dialog/card/filter/
+  calendar/status components. Light/dark/system, responsive, accessible focus/forms,
+  meaningful error/empty/loading states, reduced motion.
+- Follow Days 1–3; keep concise status and evidence log. Test core rule units and
+  customer/admin browser flows, all 39 routes, themes, mobile/desktop, reset, PDF;
+  run existing build/lint/typecheck/tests. Record actual results and disclosed gaps.
+- No unnecessary dependencies/overlapping UI kits. Do not delete unrelated code,
+  overwrite approved docs, push, publish, or claim production readiness.
+- Implementation is permitted only after single consolidated planning approval;
+  no sequential phase approvals or redundant wireframe projects.
+
+
+Day 01 handoff and evidence: docs/DAY01_HANDOFF.md. Baseline documents are archived unchanged under docs/governance.
+
+Day 02 implementation and evidence: docs/DAY02_HANDOFF.md. Continue Day 03 from this source and lockfile; no new planning gate. Keep original requirements and approval history unchanged.
+
+Final prototype: docs/FINAL_DELIVERY_REPORT.md, docs/FINAL_TRACEABILITY.md, docs/CLIENT_DEMONSTRATION.md. Preserve evidence and approvals. No production implementation authorized; all client decisions remain open unless explicitly approved.
+
+
+## Final Codex delivery (CN-07)
+- Preserve existing prototype functionality and unrelated user changes. Read the
+  current task and project documentation before each implementation; change only
+  explicitly authorized scope. No new major features or dependencies without approval.
+- Current handoff: docs/FINAL_DELIVERY_REPORT.md, docs/ACCEPTANCE_REPORT.md,
+  docs/MODULE_INVENTORY.md, docs/KNOWN_LIMITATIONS.md and docs/CLIENT_DEMO_GUIDE.md.
+  CN-02–CN-06 and archived Day 03 reports are historical evidence, not newer results.
+- Customer History (A13) is derived, read-only data; never offer catalogue editing.
+  Retain one canonical booking source across customer/admin views.
+- Never collect real credentials, identity documents or bank information, send real
+  email/SMS, or connect OAuth/payment/database/NIC services. Fixed personas and
+  shared demo password are fictional simulation controls, not security mechanisms.
+- Run available build/typecheck/tests and relevant browser regressions; report
+  missing lint/component suites and failures honestly. Capture UI evidence and
+  update essential docs. No formal WCAG or production-readiness claim.
+- No destructive Git operations, commits/pushes/merges, publishing or deployments
+  without explicit authorization. Delivery ZIP excludes dependencies, caches,
+  Git/editor/private directories, temporary files and sensitive material.

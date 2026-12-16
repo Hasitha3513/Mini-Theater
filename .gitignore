@@ -1,0 +1,58 @@
+# Dependencies, builds and caches
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+.cache/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+# Environment and private credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.codex/
+.agents/
+# Logs, generated browser evidence and delivery artifacts
+*.log
+test-results/
+playwright-report/
+blob-report/
+tests/artifacts/
+docs/evidence/
+*.zip
+*.zip.sha256
+*.verification.json
+docs/DELIVERY_PACKAGE_MANIFEST.json
+# Local/private planning and archived audit material; retained on disk
+/docs/governance/
+/docs/archive/
+/docs/DAY01_HANDOFF.md
+/docs/DAY01_SCREEN_TRACEABILITY.md
+/docs/DAY02_HANDOFF.md
+/docs/FINAL_TRACEABILITY.md
+/docs/UNRESOLVED_CLIENT_DECISIONS.md
+/docs/CN02_LOCAL_RUNTIME_VALIDATION.md
+/docs/CN03_FUNCTIONAL_INTEGRATION.md
+/docs/CN04_UI_UX_REFINEMENT.md
+/docs/CN05_RESPONSIVE_ACCESSIBILITY.md
+/docs/CN06_FINAL_ACCEPTANCE_REPORT.md
+# Editor, OS and temporary files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+/tmp/
+/temp/

@@ -1,0 +1,81 @@
+# Theater New — final frontend prototype
+
+A fictional private-cinema booking and business-management demonstration: public website,
+customer portal and 39 administrative module representations in one React/TypeScript SPA.
+**No real payments, identity documents, credentials, bank details or customer data.**
+
+## Start locally
+
+Use Node **22.12+** (CN-07 tested with 24.22.0), npm and a recent browser with Service
+Workers enabled. From the extracted package root:
+
+```bash
+npm ci
+npm run dev -- --port 5173 --strictPort
+```
+
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Keep customer/admin actions on the
+same origin and preferably in one writer tab. Do not open index.html as a local file.
+Network access is needed for initial npm installation; app assets/mocks are local.
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run preview -- --port 4179 --strictPort
+```
+
+Compiled preview: [http://127.0.0.1:4179](http://127.0.0.1:4179). It has separate demo
+storage from port 5173. Hosting must support SPA route fallback and a secure origin or
+localhost for the mock Service Worker. No external publishing is authorized.
+
+## Demonstrate
+
+Customer `/login`: **asha@example.test / demo1234**, or simulated Google sign-in.
+Administrator `/admin/login`: **Enter as super administrator**; no actual admin password.
+Reviewer has four allowed module areas. Register only unused fictional `@example.test`
+addresses. The displayed password is a public simulation control, never a real secret.
+
+Super administrator → Demo tools → Reset fictional data → confirm. The prepared fixtures
+include held, pending, rejected, expired and confirmed bookings. Reset erases demo changes.
+Use [the 28-minute guide](docs/CLIENT_DEMO_GUIDE.md), starting from freshly reset data.
+
+## Delivery and acceptance
+
+- [Final delivery](docs/FINAL_DELIVERY_REPORT.md): package contents and final results.
+- [Current acceptance](docs/ACCEPTANCE_REPORT.md): CN-06 findings and CN-07 corrections.
+- [Scope](docs/PROTOTYPE_SCOPE.md), [39-module inventory](docs/MODULE_INVENTORY.md),
+  [technical stack](docs/TECH_STACK.md), [known limitations](docs/KNOWN_LIMITATIONS.md).
+- [Design system](docs/DESIGN_SYSTEM.md), [unresolved production decisions](docs/UNRESOLVED_CLIENT_DECISIONS.md).
+- Historical reports/evidence (including failed initial tests) remain under `docs/`.
+  The old Day 03 final report is preserved in `docs/archive/FINAL_DELIVERY_REPORT_DAY03.md`.
+
+CN-07 fixes the invalid Customer History edit action and two empty-state heading defects.
+No major features or dependencies were added. Build/type-check and 37 unit/request tests
+pass; compiled end-to-end and focused UI results are in the current acceptance report.
+No ESLint or dedicated component-test suite is configured. Formal WCAG/cross-browser,
+security and production readiness are not claimed. A nonfatal intermittent MSW worker
+update warning and build-size/annotation warnings remain disclosed.
+
+## Structure and QA
+
+`src/app`: routing/layouts/session/theme; `src/features`: screens; `src/components`:
+shared UI; `src/domain`: canonical model/seed/rules; `src/mocks`: MSW/browser persistence;
+`src/lib`: typed client/query/PDF; `public`: original fictional room concepts, local fonts
+and worker; `tests`: Vitest and optional externally provisioned browser QA.
+
+Browser tests require separate Playwright/Chromium; axe checks also require axe-core.
+Set `PLAYWRIGHT_MODULE_PATH`, `CHROMIUM_PATH`, `BASE_URL` and optionally `AXE_PATH`.
+Run `node tests/cn03_browser_e2e.cjs` (set `EVIDENCE_DIR` for output) and
+`node tests/cn07_delivery_smoke.cjs`. Python historical scripts require Python Playwright
+and use their documented test ports. Browser QA tools are not runtime dependencies.
+
+The ZIP includes source, locked dependencies, configuration, public assets/mock data,
+tests, docs and evidence. It omits node_modules, build output/caches, private directories
+and temporary QA harness copies; run the build locally. See the package manifest for hashes.
+
+## Public repository
+
+See [publication boundary](docs/PUBLIC_REPOSITORY.md) for intentionally local-only
+governance, historical evidence and delivery artifacts. These are preserved locally;
+some handoff-document references therefore do not resolve in the public checkout.

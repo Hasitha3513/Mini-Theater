@@ -1,0 +1,66 @@
+# Final technical stack
+
+CN-07: preserve the approved existing stack; no dependency changes. Exact direct versions
+below are from package.json, with resolutions locked by package-lock.json. Tested runtime:
+Node 24.22.0, npm 11.19.1, Linux. Declared Node minimum: 22.12.0.
+
+## Application dependencies
+
+| Package | Version |
+| --- | --- |
+| @hookform/resolvers | 5.9.2 |
+| @radix-ui/react-dialog | 1.3.4 |
+| @radix-ui/react-slot | 1.5.3 |
+| @tanstack/react-query | 5.108.7 |
+| @tanstack/react-table | 8.21.3 |
+| class-variance-authority | 0.7.1 |
+| clsx | 2.1.1 |
+| date-fns | 4.4.0 |
+| lucide-react | 0.468.0 |
+| motion | 12.43.0 |
+| msw | 2.15.0 |
+| react | 19.3.1 |
+| react-day-picker | 9.14.0 |
+| react-dom | 19.3.1 |
+| react-hook-form | 7.93.0 |
+| react-router-dom | 7.18.7 |
+| recharts | 3.11.3 |
+| tailwind-merge | 3.7.3 |
+| zod | 4.6.7 |
+| zustand | 5.1.0 |
+
+## Development dependencies
+
+| Package | Version |
+| --- | --- |
+| @tailwindcss/vite | 4.3.5 |
+| @types/node | 22.20.8 |
+| @types/react | 19.3.4 |
+| @types/react-dom | 19.3.0 |
+| @vitejs/plugin-react | 5.2.0 |
+| tailwindcss | 4.3.5 |
+| typescript | 5.9.3 |
+| vite | 7.3.8 |
+| vitest | 3.2.7 |
+
+## Actual architecture
+
+One Vite SPA: public website, customer and administrator route areas. React Router owns
+routing; feature screens reuse local shadcn-style primitives (Radix Dialog/Slot, CVA and
+Tailwind utilities), not an additional commercial template or overlapping UI kit. Lucide
+icons, local Lato fonts, semantic CSS tokens and light/dark/system themes are shared.
+Motion supplies subtle transitions; reduced motion is supported. DayPicker/date-fns
+handle dates, Recharts charts, TanStack Table records, RHF/Zod auth validation,
+Zustand persisted session/UI and TanStack Query request/cache refresh.
+
+MSW intercepts `/api/demo` locally; versioned localStorage stores one canonical fictional
+database. Typed mock handlers enforce demo roles/ownership/state transitions; domain
+rules implement quotes, interval conflicts, absolute expiry and review/invoice simulation.
+Custom proof bytes are locally previewed, not persisted/shared with reviewers. PDF and CSV
+are generated locally. Six generated concept room images are not photos of real venues;
+Lato license is included in public/fonts. See DEPENDENCIES.md for declared licenses,
+without claiming legal clearance.
+
+Vitest tests domain and MSW request integration. Existing standalone Playwright scripts
+are optional external QA, not app dependencies. No ESLint or component runner exists.
+No FullCalendar, backend, database, real OAuth, banking, payment, NIC or messaging API.

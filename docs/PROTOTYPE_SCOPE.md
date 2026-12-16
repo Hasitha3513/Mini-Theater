@@ -75,3 +75,10 @@ Full integration recovery preserves original39 modules and all23 bounded enhance
 representations. Actual historical business version1 data upgrades to version2 without
 reset; fresh and actual-fixture integration evidence is in enhancements/FULL_INTEGRATION_REPORT.md.
 Original master settings fields remain unverified; no production scope expansion.
+
+
+BF-001 replaces post-hold NIC verification with mandatory customer account system
+validation before booking.14 statuses, independent administrator review, reusable expiry,
+critical-data invalidation, structured rules and safe additive migration are simulated.
+Loyalty, automatic membership benefits and redeemable rewards share one canonical domain
+and balance with distinct navigation/responsibilities. No production integration added.

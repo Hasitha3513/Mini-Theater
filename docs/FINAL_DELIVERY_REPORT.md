@@ -114,3 +114,11 @@ THEATER-NEW-FULL-INTEGRATION-001: source delivery on fix/theater-new-full-integr
 main and feat/theater-new-enhancements preserved. Current recovery, reconciliation,
 coverage, tests, limitations and evidence: enhancements/FULL_INTEGRATION_REPORT.md.
 Earlier package/ZIP results remain historical. No new deployment or ZIP is produced.
+
+
+## BF-001 source continuation
+
+Current source branch fix/nic-verification-and-loyalty-rewards; separate requested NIC
+and loyalty correction commits. Identity now precedes holds and loyalty/rewards have one
+ledger with distinct responsibilities. Current results: bugfixes/BF001_FINAL_REPORT.md.
+No deployment, ZIP, main merge or dependency change in this task.

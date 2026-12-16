@@ -67,7 +67,7 @@ is idempotent. Original source is retained on validation or backup failure; neve
 
 ## Current validation
 
-17 focused NIC tests include every TC-NIC-01–15; passed. Existing booking suites use
+19 focused NIC tests include every TC-NIC-01–15; passed. Existing booking suites use
 explicit test-only approved-persona fixtures; production seed does not auto-approve.
 Superseded per-booking payment-gate assertions were updated to the account-level policy.
 Combined regression execution passed124 tests before loyalty-specific cases were added.

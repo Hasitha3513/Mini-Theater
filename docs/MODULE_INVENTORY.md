@@ -84,3 +84,10 @@ one centre; see enhancements/EH02_SETTINGS_REGISTER.md for exact implemented fie
 Full integration revalidation: all39 routes above rendered populated screens both on fresh
 fixtures and an isolated copy of the actual migrated browser repository. Classification
 boundaries remain unchanged. Current evidence: enhancements/FULL_INTEGRATION_REPORT.md.
+
+
+BF-001 updates: A14 `/admin/nic-verifications` now owns account-level identity review,
+controlled sample previews/comparisons,14 statuses and structured rules. A24 `/admin/loyalty`
+is the consolidated Customer Loyalty & Rewards hierarchy; A25 `/admin/rewards` is its
+separate catalogue responsibility. All39 original top-level routes remain. Current member
+reports/history are derived views, not invented historical tier transitions.

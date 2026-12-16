@@ -42,7 +42,7 @@ Use [the 28-minute guide](docs/CLIENT_DEMO_GUIDE.md), starting from freshly rese
 
 ## Full integration and migration recovery
 
-Current branch: `fix/theater-new-full-integration`. See the
+Historical integration branch: `fix/theater-new-full-integration`. See the
 [full integration report](docs/enhancements/FULL_INTEGRATION_REPORT.md) for the actual
 browser-data recovery, original/enhancement reconciliation,107 fresh tests, all20 migrated
 integration scenarios and current browser evidence. Main and enhancement history remain
@@ -162,3 +162,17 @@ and temporary QA harness copies; run the build locally. See the package manifest
 See [publication boundary](docs/PUBLIC_REPOSITORY.md) for intentionally local-only
 governance, historical evidence and delivery artifacts. These are preserved locally;
 some handoff-document references therefore do not resolve in the public checkout.
+
+## BF-001 — identity before booking and unified loyalty
+
+Current branch: `fix/nic-verification-and-loyalty-rewards`. Customer identity validation
+now precedes any protected booking/hold; browsing remains public. Sign in, open
+**Identity Verification Centre**, confirm fictional-only data, explicitly select the
+matching sample profile and synthetic front/back documents, then run simulated OCR.
+Valid system approval permits booking while separate administrator review is pending.
+Admin `/admin/nic-verifications` owns structured rules and independent decisions.
+
+`/account/loyalty` is **My Loyalty & Rewards**; `/admin/loyalty` and `/admin/rewards`
+separate programme, membership benefits and redeemable catalogue using one points ledger.
+Legacy booking flags are not upgraded into account approval. Existing paid records and
+loyalty history remain; no reset is needed. See [BF-001 report](docs/bugfixes/BF001_FINAL_REPORT.md).

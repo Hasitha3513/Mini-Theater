@@ -119,3 +119,25 @@ shipped for those destinations. Explain provisional defaults, not legal entitlem
 Room video is original synthetic artwork; arbitrary uploaded video is not implemented.
 Exact master Section23 settings reconciliation and broader production requirements remain
 open. See enhancements/EH03_FINAL_REPORT.md and KNOWN_LIMITATIONS.md before presenting.
+
+## BF-001 updated opening sequence
+
+Before the booking walkthrough, sign in as Asha Demo and attempt a booking: it redirects
+to `/account/identity` without starting a countdown. Confirm fictional-only consent;
+explicitly choose **Use fictional profile matching sample**, then included synthetic
+front/back documents. Run controlled OCR: mismatch/unreadable samples demonstrate failure;
+matching adult grants **System Verified — Pending Admin Review**. Resume intended booking.
+The resulting hold starts the configured countdown; account verification is reused for
+payment and later bookings. No repeated per-booking NIC submission is required.
+
+Administrator `/admin/nic-verifications`: review sample profile/extraction/rule comparisons
+and history, enter a fictional reason, start review and fully approve. Rejection or
+revocation blocks new booking/payment access but does not cancel existing paid bookings.
+Changing critical identity data or saving rule changes requires re-verification.
+
+Show `/admin/loyalty` hierarchy: programme/tier settings, current members/ledger, automatic
+benefits and separate rewards catalogue. Create a fictional reward at `/admin/rewards`.
+Customer `/account/loyalty` shows membership benefits separately from point redemption;
+redeem and show one shared balance/history change. Completed refunds reverse eligible
+new points; cancellation alone does not. Preserve existing user data; reset only a
+separately approved disposable demonstration session.

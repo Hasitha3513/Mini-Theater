@@ -1,8 +1,8 @@
 import {http} from 'msw';
 import {z} from 'zod';
-import {read,save,customer,actor} from './db';
+import {read,save,customer,actor,admin} from './db';
 import {runBusiness,businessAdmin,businessAudit} from './business-handlers';
-import {business,settingsFor,refundEligible,remainingRefund,activeRefund,notifyBusiness,reverseRefundPoints,loyaltyState,linkReferral,referralCode,saveSettings} from '../domain/business-rules';
+import {redeemReward,business,settingsFor,refundEligible,remainingRefund,activeRefund,notifyBusiness,reverseRefundPoints,loyaltyState,linkReferral,referralCode,saveSettings} from '../domain/business-rules';
 import {businessSettingsSchema} from '../domain/business-model';
 import {configSchema} from '../domain/enhancement-model';
 import type {Refund} from '../domain/business-model';
@@ -38,12 +38,10 @@ export const businessFinanceHandlers=[
   }
   r.history.push({id:crypto.randomUUID(),at:iso(clock(db)),actor:p.name,action:x.action,message:x.reason,internal:x.action==='note'});businessAudit(db,p.name,'Refund '+x.action,r.id,x.reason);if(x.action!=='note')notifyBusiness(db,r.customerId,r.bookingId,'Refund '+r.status.replaceAll('_',' ').toLowerCase(),x.reason);save(db);return p.kind==='customer'?safeRefund(r):r;
  })),
+ http.post(base+'/points-adjustment',({request})=>runBusiness(async()=>{const x=z.object({customerId:z.string(),points:z.number().int().min(-100000).max(100000).refine(v=>v!==0),reason,key:z.string().min(8).max(100)}).parse(await request.json()),db=read(),p=admin(request,db);if(p.kind!=='admin')throw new DomainError('FORBIDDEN','Point adjustments require super administrator.',403);if(!db.customers.some(c=>c.id===x.customerId))throw new DomainError('CUSTOMER','Customer not found',404);const state=business(db)!,id='adjust:'+x.key,existing=state.points.find(e=>e.id===id);if(existing){if(existing.customerId!==x.customerId||existing.points!==x.points)throw new DomainError('KEY','Adjustment key already used.',409);return loyaltyState(db,x.customerId)}if(x.points<0&&loyaltyState(db,x.customerId).balance<-x.points)throw new DomainError('POINTS','Adjustment exceeds available points.',409);state.points.push({id,customerId:x.customerId,points:x.points,kind:'Adjustment',reference:x.reason,at:iso(clock(db))});businessAudit(db,p.name,'Loyalty points adjustment',x.customerId,x.reason);save(db);return loyaltyState(db,x.customerId)})),
  http.post(base+'/redeem',({request})=>runBusiness(async()=>{
   const x=z.object({rewardId:z.string(),key:z.string().min(8).max(100)}).parse(await request.json()),db=read(),p=customer(request,db),state=business(db)!;
-  const existing=state.rewardEvents.find(e=>e.id===x.key);if(existing){if(existing.customerId!==p.id||existing.rewardId!==x.rewardId)throw new DomainError('KEY','Redemption key is already used.',409);return loyaltyState(db,p.id)}
-  const l=loyaltyState(db,p.id),r=l.rewards.find(r=>r.id===x.rewardId);if(!l.eligible||!r||r.used>=r.limit||l.balance<r.points||l.obligation>0)throw new DomainError('POINTS','Reward limit, eligibility or available points prevent redemption.',409);
-  state.rewardEvents.push({id:x.key,customerId:p.id,rewardId:r.id,name:r.name,points:r.points,at:iso(clock(db))});if(r.benefitType!=='Experience')state.benefits.push({id:'reward:'+x.key,customerId:p.id,name:r.name,type:r.benefitType,valueMinor:r.valueMinor,serviceId:r.serviceId,expiresAt:iso(clock(db)+r.validDays*86400000),source:x.key});
-  businessAudit(db,p.name,'Redeemed fictional benefit',r.id,'Points debited once');save(db);return loyaltyState(db,p.id);
+  const result=redeemReward(db,p.id,x.rewardId,x.key);if(result.created){businessAudit(db,p.name,'Redeemed fictional benefit',x.rewardId,'Points debited once');save(db)}return result.loyalty;
  })),
  http.post(base+'/referrals',({request})=>runBusiness(async()=>{
   const x=z.object({parentId:z.string().optional(),childId:z.string().optional(),code:z.string().optional()}).parse(await request.json()),db=read(),p=actor(request,db);let parentId=x.parentId||'',childId=x.childId||'';if(p.kind==='customer'){childId=p.id;parentId=db.customers.find(c=>referralCode(c.id)===x.code)?.id||''}else businessAdmin(request,db);
@@ -52,7 +50,7 @@ export const businessFinanceHandlers=[
  http.post(base+'/settings',({request})=>runBusiness(async()=>{
   const x=z.object({settings:businessSettingsSchema,bookingConfig:configSchema,reason}).parse(await request.json()),db=read(),p=businessAdmin(request,db),b=business(db)!;
   if(x.settings.referral.depth<b.settings.referral.depth){for(const r of b.referrals){let depth=1,node=r.parentId;while(b.referrals.some(e=>e.childId===node)){node=b.referrals.find(e=>e.childId===node)!.parentId;depth++}if(depth>x.settings.referral.depth)throw new DomainError('DEPTH','Configured depth cannot hide existing relationships.',409)}}
-  if(x.settings.refund.nonRefundableRoomIds.some(id=>!db.rooms.some(r=>r.id===id)))throw new DomainError('ROOM','Non-refundable room must exist.');const ids=db.services.map(s=>s.id);if(x.settings.loyalty.rewards.some(r=>r.benefitType==='Complimentary service'&&!ids.includes(r.serviceId))||x.settings.referral.rewardType==='Complimentary service'&&!ids.includes(x.settings.referral.serviceId))throw new DomainError('SERVICE','Choose an existing complimentary service.');
+  if(x.settings.refund.nonRefundableRoomIds.some(id=>!db.rooms.some(r=>r.id===id)))throw new DomainError('ROOM','Non-refundable room must exist.');const ids=db.services.map(s=>s.id);if(x.settings.loyalty.tiers.some(t=>t.serviceId&&!ids.includes(t.serviceId)))throw new DomainError('SERVICE','Choose an existing tier complimentary service.');if(x.settings.loyalty.rewards.some(r=>r.benefitType==='Complimentary service'&&!ids.includes(r.serviceId))||x.settings.referral.rewardType==='Complimentary service'&&!ids.includes(x.settings.referral.serviceId))throw new DomainError('SERVICE','Choose an existing complimentary service.');
   saveSettings(db,x.settings,x.reason);db.enhancements!.configHistory.unshift({at:iso(clock(db)),version:db.enhancements!.configVersion,reason:x.reason,config:structuredClone(db.enhancements!.config)});db.enhancements!.config=x.bookingConfig;db.enhancements!.configVersion++;businessAudit(db,p.name,'Saved unified configuration','settings',x.reason);save(db);return {version:b.settingsVersion};
  }))
 ];

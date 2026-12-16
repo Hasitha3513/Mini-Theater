@@ -116,3 +116,18 @@ Final prototype: docs/FINAL_DELIVERY_REPORT.md, docs/FINAL_TRACEABILITY.md, docs
   Private actual-browser exports and evidence stay ignored and must never be pushed.
 - Optional private-fixture tests use THEATER_NEW_RECOVERY_FIXTURE; run in isolated
   storage, never the user's browser profile. Missing master fields remain unverified.
+
+## BF-001 identity / loyalty correction
+- Task brief plus owner Missing Requirements Addendum define all14 statuses and25
+  named cases. Current branch fix/nic-verification-and-loyalty-rewards is explicitly
+  authorized for two correction commits and non-force upstream push only; preserve main.
+- Account-level system identity validation is mandatory BEFORE booking initiation/hold.
+  System-verified pending-admin and independently admin-approved accounts may book while
+  current; rejection/revocation/expiry/blocking requests deny new booking/payment access.
+- Never derive account approval from old per-booking flags. Preserve paid bookings,
+  invoices and point history; stage/version/validate/backup additive identity migration.
+- One loyalty ledger, separate programme/automatic-benefit/reward responsibilities.
+  Cancellation alone never reverses points or completes refunds. Explicit completed
+  refunds reverse eligible new points cumulatively under existing approved rules.
+- Current handoff: docs/bugfixes/BF001_IDENTITY.md, BF001_LOYALTY.md and
+  BF001_FINAL_REPORT.md. Test-only approved personas must never enter production seed.

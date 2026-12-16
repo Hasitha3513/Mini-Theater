@@ -98,3 +98,21 @@ is not replaced by seeds. Unknown versions, missing historical collections and i
 references remain blocked with export/recovery guidance. Automatic reconstruction of
 arbitrary damaged records is deliberately unsupported. Recovery copies consume browser
 quota; failure to verify one blocks migration save. Exported raw records remain private.
+
+## BF-001 boundaries
+
+Identity uses controlled fictional OCR fixtures, not real document extraction or actual
+authentication. Local selected-file previews disappear on navigation; administrators see
+synthetic fixture/metadata previews, never retained user file bytes. Only DEMO-marked files
+are accepted. System and administrator approval are independent; fixed demo personas and
+browser storage remain simulation controls, not production security. Legacy account
+verification starts unverified even when historical bookings were verified. Rule revision
+changes conservatively require fresh validation. Future production checks need trusted
+server-side evidence, secure storage, independent identity providers and concurrency.
+
+Loyalty member history/reports derive current memberships and point/redemption events,
+not a complete historical tier-transition warehouse. Optional birthday/multiplier/service
+benefits are configurable provisional defaults, not production entitlements. No historical
+points are recalculated. Existing referral and accepted-benefit restoration limits remain.
+Raw full-repository export includes new identity records/rules; legacy settings-only export
+covers business and booking configuration and is not a complete identity-data backup.

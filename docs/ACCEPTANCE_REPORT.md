@@ -94,3 +94,10 @@ fresh automated tests,22 actual migrated-fixture tests including INT-01–20, br
 regressions, all39 routes and preserved actual data. This supersedes only older execution
 counts, not approved scope or unresolved limitations. No complete accessibility or
 master-settings completeness claim.
+
+
+## BF-001 acceptance
+
+Current named TC-NIC-01–15 and TC-LR-01–10 results, current build/regression/browser
+evidence and limitations are in bugfixes/BF001_FINAL_REPORT.md. Older post-hold identity
+results describe the superseded workflow and do not authorize bypassing the new gate.

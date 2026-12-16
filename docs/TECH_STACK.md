@@ -103,3 +103,9 @@ Full integration recovery (16 December2026): approved dependencies unchanged, te
 Node24.22.0/npm11.19.1. Root schema2/enhancement1/business2; explicit historical migration,
 staged validation and verified raw recovery snapshots. Whole-repository export is separate
 from configuration-only export. See enhancements/FULL_INTEGRATION_REPORT.md.
+
+
+BF-001: no dependency changes. Optional canonical identity extension version1 uses
+existing Zod/MSW/React Query, structured rules and controlled fictional OCR. Root schema2
+and business2 stay unchanged. One loyalty ledger remains; optional benefit/reward fields
+and stable adjustment/redemption IDs extend existing models. See bugfixes/BF001_FINAL_REPORT.md.

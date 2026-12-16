@@ -1,3 +1,4 @@
+import {business,loyaltyState,settingsFor} from './business-rules';
 import type {Database,Selection,Quote,Customer,Room} from './model';
 import type {Scope,CommercialRule,Schedule} from './enhancement-model';
 import {DEFAULT_CONFIG,profileCompletion} from './enhancement-model';
@@ -8,7 +9,7 @@ export function scopeMatches(rule:Scope,s:Selection,db:Database,customerId?:stri
  const r=db.rooms.find(r=>r.id===s.roomId),c=db.customers.find(c=>c.id===customerId),day=new Date(s.date+'T12:00Z').getUTCDay();
  return (!rule.roomId||rule.roomId===s.roomId)&&(!rule.category||rule.category===r?.category)&&(!rule.from||s.date>=rule.from)&&(!rule.to||s.date<=rule.to)&&(!rule.days?.length||rule.days.includes(day))&&(!rule.start||s.start>=rule.start)&&(!rule.end||s.start<rule.end)&&(!rule.minDuration||s.duration>=rule.minDuration)&&(!rule.exactDuration||s.duration===rule.exactDuration)&&(!rule.minGuests||s.guests>=rule.minGuests)&&(!rule.maxGuests||s.guests<=rule.maxGuests)&&(!rule.assetId||!!db.enhancements?.assets.some(a=>a.id===rule.assetId&&a.roomId===s.roomId&&a.status==='In use'&&a.condition==='Good'))&&(!rule.minValueMinor||base>=rule.minValueMinor)&&(!rule.segment||rule.segment==='All'||rule.segment==='Verified'&&!!c?.verifiedEmail||rule.segment==='Loyalty'&&db.bookings.some(b=>b.customerId===c?.id&&!!b.invoice))&&(!rule.tier||rule.tier===tierFor(db,c));
 }
-const tierFor=(db:Database,c?:Customer)=>{const n=db.bookings.filter(b=>b.customerId===c?.id&&b.invoice).reduce((sum,b)=>sum+Math.floor(b.invoice!.paidMinor/10000),0);return n>=1000?'Platinum':n>=500?'Gold':n>=200?'Silver':'Bronze'};
+const tierFor=(db:Database,c?:Customer)=>{const n=db.bookings.filter(b=>b.customerId===c?.id&&b.invoice).reduce((sum,b)=>sum+Math.floor(b.invoice!.paidMinor/10000),0);if(business(db)&&c)return loyaltyState(db,c.id).tier;return n>=1000?'Platinum':n>=500?'Gold':n>=200?'Silver':'Bronze'};
 export const ruleOrder=(a:CommercialRule,b:CommercialRule)=>b.priority-a.priority+0||(Number(!!b.roomId)-Number(!!a.roomId))||a.id.localeCompare(b.id);
 export function applicableRules(db:Database,s:Selection,kind:CommercialRule['kind'],customerId?:string,base=0){return (db.enhancements?.commercial||[]).filter(r=>r.kind===kind&&r.active&&(kind!=='offer'||r.published)&&(!r.maxUses||r.uses<r.maxUses)&&scopeMatches(r,s,db,customerId,base)).sort(ruleOrder)}
 export function scheduleWindows(db:Database,date:string,roomId:string){
@@ -35,12 +36,20 @@ export function bookingConditionReason(db:Database,s:Selection,customerId:string
  }
 }
 export function configuredPrice(db:Database,s:Selection,customerId?:string){const r=db.rooms.find(r=>r.id===s.roomId)!;const price=applicableRules(db,s,'price',customerId)[0];return price?Math.round(price.amount*100)*(price.mode==='hourly'?s.duration:1):r.rateMinor*s.duration}
-export function commercialAmounts(db:Database,s:Selection,base:number,legacyDiscount:number,customerId?:string){
+export function commercialAmounts(db:Database,s:Selection,base:number,legacyDiscount:number,customerId?:string,extras:Quote['extras']=[]){
  const offer=applicableRules(db,s,'offer',customerId,base)[0];let discount=legacyDiscount,offerId:string|undefined;
- if(offer){const amount=Math.min(base,offer.mode==='percentage'?Math.round(base*offer.amount/100):Math.round(offer.amount*100));if(amount>discount){discount=amount;offerId=offer.id}}
+ const offerAmount=offer?Math.min(base,offer.mode==='percentage'?Math.round(base*offer.amount/100):Math.round(offer.amount*100)):0;
+ let benefitId:string|undefined,serviceBenefitId:string|undefined;
+ const state=business(db),l=state&&customerId?loyaltyState(db,customerId):undefined;
+ const candidates=[{kind:'code',amount:legacyDiscount,id:undefined as string|undefined,service:false},{kind:'offer',amount:offerAmount,id:offer?.id,service:false},{kind:'loyalty',amount:l?Math.round(base*l.discount/100):0,id:undefined as string|undefined,service:false}];
+ if(state&&customerId)for(const b of state.benefits.filter(b=>b.customerId===customerId&&!b.usedBookingId&&Date.parse(b.expiresAt)>clock(db))){const value=b.type==='Fixed discount'?Math.min(base,b.valueMinor):extras.filter(e=>e.serviceId===b.serviceId).reduce((n,e)=>n+e.amountMinor,0);candidates.push({kind:'loyalty',amount:value,id:b.id,service:b.type==='Complimentary service'})}
+ const preference=settingsFor(db).loyalty.discountSelection,wanted=preference==='Prefer loyalty'?'loyalty':preference==='Prefer offer'?'offer':preference==='Prefer code'?'code':'';
+ const winner=candidates.filter(c=>c.amount>0).sort((a,b)=>(wanted?Number(b.kind===wanted)-Number(a.kind===wanted):0)||b.amount-a.amount||(a.id||'').localeCompare(b.id||''))[0];
+ discount=winner?.service?0:winner?.amount||0;offerId=winner?.kind==='offer'?winner.id:undefined;
+ if(winner?.id&&winner.kind==='loyalty'){benefitId=winner.id;if(winner.service)serviceBenefitId=state!.benefits.find(b=>b.id===winner.id)?.serviceId}
  const lines:NonNullable<Quote['lines']>=[];
  for(const kind of ['fee','charge'] as const)for(const r of applicableRules(db,s,kind,customerId,base)){if(!r.mandatory&&!s.optionalRuleIds?.includes(r.id))continue;const quantity=r.basis==='hour'?s.duration:r.basis==='guest'?s.guests:1;const amount=Math.round((r.mode==='percentage'?(base-discount)*r.amount/100:r.amount*100)*quantity);lines.push({id:r.id,label:r.name,kind,amountMinor:amount})}
- return {discountMinor:discount,offerId,lines};
+ return {discountMinor:discount,offerId,benefitId,serviceBenefitId,lines};
 }
 export function configuredBuffer(db:Database,s:Pick<Selection,'roomId'|'date'|'start'|'duration'>){const from=venueInstant(s.date,s.start),to=from+s.duration*3600000;return Math.max(0,...scheduleWindows(db,s.date,s.roomId).windows.filter(w=>from>=w.from&&to<=w.to).map(w=>w.buffer))}
 export function priceRulesConflict(a:CommercialRule,b:CommercialRule){

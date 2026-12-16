@@ -23,18 +23,18 @@ export const servicesApi={
  bookings:()=>api<Booking[]>('/bookings'),
  booking:(id:string)=>api<Booking>('/bookings/'+id),
  identity:(id:string,outcome:string)=>api<Booking>('/bookings/'+id+'/identity','POST',{outcome}),
- bank:(id:string)=>api<{bank:string;branch:string;holder:string;account:string;reference:string;totalMinor:number;expiresAt:string}>('/bookings/'+id+'/payment-instructions'),
+ bank:(id:string)=>api<{bank:string;branch:string;holder:string;account:string;instructions?:string;reference:string;totalMinor:number;expiresAt:string}>('/bookings/'+id+'/payment-instructions'),
  proof:(id:string,x:unknown)=>api<Booking>('/bookings/'+id+'/slips','POST',x),
- dashboard:()=>api<Pick<Database,'rooms'|'customers'|'bookings'|'audit'|'blocks'>&{now:number;approvedIncomeMinor:number;holdMinutes:number}>('/dashboard'),
+ dashboard:()=>api<Pick<Database,'rooms'|'customers'|'bookings'|'audit'|'blocks'>&{now:number;completedRefundMinor:number;approvedIncomeMinor:number;holdMinutes:number}>('/dashboard'),
  module:(id:string)=>api<{records:ModuleRecord[];editable:boolean;creatable:boolean;holdMinutes:number}>('/admin/modules/'+id),
  update:(module:string,id:string,x:Partial<ModuleRecord>)=>api<ModuleRecord>('/admin/modules/'+module+'/'+id,'PATCH',x),
  review:(id:string,decision:ReviewDecision,reason:string)=>api<Booking>('/bookings/'+id+'/review','POST',{decision,reason}),
  invoices:()=>api<Invoice[]>('/invoices'),
  invoice:(id:string)=>api<Invoice>('/invoices/'+id),
- finance:(from='',to='',room='ALL')=>api<{invoices:Invoice[];other:ModuleRecord[];expenses:ModuleRecord[];bookingMinor:number;otherMinor:number;expensesMinor:number;netMinor:number;pendingMinor:number;bookings:Booking[];rooms:Room[];blocks:Database['blocks']}>('/finance?'+new URLSearchParams({from,to,room})),
+ finance:(from='',to='',room='ALL')=>api<{refundMinor:number;refunds:import('../domain/business-model').BusinessState['refundLedger'];invoices:Invoice[];other:ModuleRecord[];expenses:ModuleRecord[];bookingMinor:number;otherMinor:number;expensesMinor:number;netMinor:number;pendingMinor:number;bookings:Booking[];rooms:Room[];blocks:Database['blocks']}>('/finance?'+new URLSearchParams({from,to,room})),
  create:(id:string,x:Partial<ModuleRecord>)=>api<ModuleRecord>('/admin/modules/'+id,'POST',x),
  operate:(module:string,id:string,x:unknown)=>api('/admin/operations/'+module+'/'+id,'POST',x),
  block:(x:unknown)=>api('/admin/blocks','POST',x),
  unblock:(id:string)=>api('/admin/blocks/'+id,'DELETE'),
- account:()=>api<{profile:Customer;meta:AccountMeta;loyalty:{earned:{id:string;reference:string;points:number;at:string}[];redemptions:AccountMeta['redemptions'];balance:number;total:number;tier:string;rewards:(ModuleRecord&{points:number})[];referral:string};notifications:{id:string;title:string;detail:string;at:string;bookingId:string;read:boolean}[];offers:ModuleRecord[];codes:ModuleRecord[];tickets:ModuleRecord[]}>('/account/overview')
+ account:()=>api<{profile:Customer;meta:AccountMeta;loyalty:{earned:{id:string;reference:string;points:number;at:string}[];redemptions:AccountMeta['redemptions'];balance:number;total:number;tier:string;rewards:(ModuleRecord&{points:number})[];referral:string};notifications:{id:string;title:string;detail:string;at:string;bookingId:string;href?:string;read:boolean}[];offers:ModuleRecord[];codes:ModuleRecord[];tickets:ModuleRecord[]}>('/account/overview')
 };

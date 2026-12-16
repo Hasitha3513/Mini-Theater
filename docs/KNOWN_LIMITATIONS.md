@@ -43,11 +43,25 @@ Synthetic password changes update an indicator; the public demo password stays d
 Single-origin browser storage has no transactional multi-writer guarantees. Sampled
 axe scans do not validate all custom SVG colors or assistive-technology interactions.
 
-WP02 advanced campaigns, tier/referral rules, structured CMS/hero and full settings remain
-representative/unfinished; saving old catalogue rows is not those new engines. Refund
-reference types do not implement refunds. Cancellation/completion preserve approved
-invoice/revenue facts; adjustment proposals do not change financial records. See
-[EH01 handoff](enhancements/EH_WP01_HANDOFF.md) for full boundaries. Referrals have no actual attribution
+EH02 implements a separate simulated refund lifecycle/journal, configurable loyalty and
+direct-referral benefits, structured CMS/ad/hero publication and a16-category settings
+centre. The missing enhancement master Section23 individual fields remain unverified;
+owner authorized a documented provisional fallback, not exact completeness. See
+[settings register](enhancements/EH02_SETTINGS_REGISTER.md) and
+[WP02 handoff](enhancements/EH_WP02_HANDOFF.md). Cancellation never refunds automatically.
+Completed refund journals preserve the original invoice/paid snapshots; only new points
+reverse proportionally, with visible redemption shortfalls and no cash charge. Referral
+rewards are flagged for review, never automatically clawed back. Indirect rewards off.
+
+New multimedia supports one original silent local WebM and bounded raster imagery;
+arbitrary video upload/transcoding/remote embeds are absent. Settings export/import
+covers business plus booking/identity configuration, not a whole-data backup. Some
+production-oriented settings are explicitly labelled local previews. Earned booking
+benefits are consumed at reservation acceptance; restoration after unpaid hold expiry/
+cancellation is not implemented. Ad metrics are simulated session/day-deduplicated
+counts; display frequency is local-session only. CMS navigation/footer extend or replace
+their managed sections while original application shells remain. No real analytics,
+legal policy, security, messaging, entitlement or financial service is implied. Referrals have no actual attribution
 or payout. Support has basic enquiries/status, not threaded replies or external sending.
 
 Unresolved production policies and missing historical register details remain in

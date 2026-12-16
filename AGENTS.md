@@ -72,3 +72,19 @@ Final prototype: docs/FINAL_DELIVERY_REPORT.md, docs/FINAL_TRACEABILITY.md, docs
 - EH-15, EH-18–22 and full EH-23 settings centre remain WP02; do not describe existing
   representative catalogues as completed enhancement engines. See WP01 handoff and
   traceability for actual tests, screenshots, limitations and continuation boundaries.
+
+
+## EH02 / WP02 continuation
+- Latest decisions: docs/enhancements/EH02_DECISIONS.md. Refund approval reserves only;
+  explicit authorized completion posts a separate idempotent journal entry. Preserve
+  invoices, paid snapshots and active-request policy snapshots. One active request/booking.
+- Historical points/redemptions are preserved. New approved-booking events and cumulative
+  new-point refund reversals are idempotent; no automatic referral clawback. Indirect
+  rewards remain disabled. Never create separate customer/admin financial balances.
+- Reuse the canonical schema2 enhancement/business models and shared pricing. Draft and
+  published media/content/schedules are distinct. Safe local raster/synthetic video,
+  structured text and local CTA destinations only; no unrestricted executable CMS.
+- Original enhancement master Section23 fields remain unavailable. Owner authorized the
+  fallback in EH02_SETTINGS_REGISTER.md; do not claim exact master-field completeness.
+- Current task explicitly authorizes the WP02 commit on feat/theater-new-enhancements.
+  No main modification, merge, push, deployment or WP03 packaging in this package.

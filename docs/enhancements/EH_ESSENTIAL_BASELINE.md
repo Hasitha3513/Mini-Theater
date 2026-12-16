@@ -123,3 +123,11 @@ SVG keyboard/pointer/viewer behavior and all 39 routes. Lint is currently unavai
 Update traceability/handoff with passed, failed, partial and deferred status; never mark a
 UI-only/editor mock as persisted/publicly integrated. Commit validated WP01 changes only
 on the authorized branch; do not push/merge main or synchronize remotely before WP03.
+
+
+## EH02 execution addendum
+
+Owner subsequently approved detailed provisional refund/benefit rules and temporary
+Section23 fallback; see EH02_DECISIONS.md and EH02_SETTINGS_REGISTER.md. WP02 extends
+the same canonical foundation. Current coverage/evidence is in EH_TRACEABILITY.md and
+EH_WP02_HANDOFF.md; original D-EH definitions and exact master settings remain pending.

@@ -75,3 +75,15 @@ migration/recovery, shared availability/pricing/conditions, configuration histor
 published/draft layouts/media. New handlers retain the existing MSW role and persistence
 boundaries. See enhancements/EH_WP01_HANDOFF.md for actual executed validation: 55 tests
 in3 files plus external browser suites; ESLint/component suites remain unconfigured.
+
+
+## EH02 / WP02 update — 16 December 2026
+
+Existing stack/lockfile unchanged. No dependency installation or new framework. Added
+business-model/rules and MSW handlers inside the same schema2 repository, with a versioned
+business extension and pre-business recovery copy. Refund journal, immutable invoice
+presentation, stable point/benefit/referral events and publication/configuration snapshots
+are shared across applications. Native React/HTML renders structured CMS, ads, trees,
+settings and video; one23,871-byte original silent WebM adds no player dependency.
+Current validation:77 unit/request tests in4 files, typecheck/build pass. Latest browser
+results are in enhancements/EH_WP02_HANDOFF.md; ESLint/component suites still absent.

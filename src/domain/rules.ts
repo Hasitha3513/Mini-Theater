@@ -1,3 +1,4 @@
+import {business,loyaltyState,awardBooking,settingsFor} from './business-rules';
 import {configFor,publishedRoom,operatingReason,bookingConditionReason,configuredPrice,commercialAmounts,configuredBuffer,assertIntegrityTotals} from './enhancement-rules';
 import type {Booking,Database,Extra,Quote,Selection,Slot,Invoice,ReviewDecision} from './model';
 export const HOLD_MS=30*60*1000;
@@ -68,8 +69,9 @@ export function quote(db:Database,s:Selection,customerId?:string):Quote{
  const promo=code?db.records.A23?.find(r=>r.name.toUpperCase()===code&&r.status==='Active'&&(!r.effectiveFrom||r.effectiveFrom<=s.date)&&(!r.effectiveTo||r.effectiveTo>=s.date)):undefined;
  if(code&&!promo)throw new DomainError('PROMO','This demo promotion code is invalid or inactive.');
  const discountMinor=promo?Math.min(baseMinor,Math.max(0,promo.discountType==='fixed'?Math.round((promo.discountValue??0)*100):Math.round(baseMinor*(promo.discountValue??(code==='WELCOME10'?10:0))/100))):0;
- const amounts=commercialAmounts(db,s,baseMinor,discountMinor,customerId),additional=amounts.lines.reduce((n,l)=>n+l.amountMinor,0);
- const result:Quote={baseMinor,extras,feeMinor:feeMinor+additional,discountMinor:amounts.discountMinor,taxMinor,totalMinor:Math.max(0,baseMinor+extras.reduce((n,x)=>n+x.amountMinor,0)+feeMinor+additional-amounts.discountMinor),currency:'LKR',code:code||undefined,...(amounts.lines.length?{lines:amounts.lines}:{}),...(amounts.offerId?{offerId:amounts.offerId}:{})};assertIntegrityTotals(result);return result;
+ const amounts=commercialAmounts(db,s,baseMinor,discountMinor,customerId,extras),additional=amounts.lines.reduce((n,l)=>n+l.amountMinor,0);
+ if(amounts.serviceBenefitId)for(const extra of extras.filter(e=>e.serviceId===amounts.serviceBenefitId)){extra.amountMinor=0;extra.name+=' (complimentary benefit)'}
+ const result:Quote={baseMinor,extras,feeMinor:feeMinor+additional,discountMinor:amounts.discountMinor,taxMinor,totalMinor:Math.max(0,baseMinor+extras.reduce((n,x)=>n+x.amountMinor,0)+feeMinor+additional-amounts.discountMinor),currency:'LKR',code:code||undefined,...(amounts.lines.length?{lines:amounts.lines}:{}),...(amounts.offerId?{offerId:amounts.offerId}:{}),...(amounts.benefitId?{benefitId:amounts.benefitId}:{})};assertIntegrityTotals(result);return result;
 }
 export function reserve(db:Database,s:Selection,customerId:string,now=clock(db),acceptedQuote?:Quote):Booking{
  reconcile(db,now);
@@ -79,11 +81,12 @@ export function reserve(db:Database,s:Selection,customerId:string,now=clock(db),
  const reason=slotReason(db,s,now);if(reason)throw new DomainError('CONFLICT',reason+'. Select a different time.',409);
  const {from,to}=selectionRange(s), q=quote(db,s,customerId);
  // Compare line items too: a changed fee/discount must not silently cancel out.
- const fingerprint=(v:Quote)=>JSON.stringify([v.baseMinor,v.feeMinor,v.discountMinor,v.taxMinor,v.totalMinor,v.currency,v.code||'',v.extras.map(e=>[e.serviceId,e.name,e.quantity,e.unitMinor,e.amountMinor]),v.lines||[],v.offerId||'']);
+ const fingerprint=(v:Quote)=>JSON.stringify([v.baseMinor,v.feeMinor,v.discountMinor,v.taxMinor,v.totalMinor,v.currency,v.code||'',v.extras.map(e=>[e.serviceId,e.name,e.quantity,e.unitMinor,e.amountMinor]),v.lines||[],v.offerId||'',v.benefitId||'']);
  if(acceptedQuote&&fingerprint(acceptedQuote)!==fingerprint(q))throw new DomainError('QUOTE_CHANGED','The demo price changed. Review the refreshed itemized quote, then reserve again.',409);
  const id=crypto.randomUUID(),reference='TN-'+id.slice(0,8).toUpperCase();
  const b:Booking={...s,quote:q,id,reference,customerId,status:'HELD',nicStatus:'NOT_STARTED',paymentStatus:'NOT_SUBMITTED',startAt:iso(from),endAt:iso(to),heldAt:iso(now),expiresAt:iso(now+configFor(db).holdMinutes*60000),holdPolicy:{minutes:configFor(db).holdMinutes,warningMinutes:configFor(db).warningMinutes},identityPolicy:structuredClone(configFor(db).identity)};
  if(q.offerId){const offer=db.enhancements?.commercial.find(r=>r.id===q.offerId);if(offer)offer.uses++}
+ if(q.benefitId){const benefit=business(db)?.benefits.find(v=>v.id===q.benefitId);if(benefit)benefit.usedBookingId=b.id}
  db.bookings.unshift(b);db.audit.unshift({id:crypto.randomUUID(),at:iso(now),actor:c.name,action:'Room held',reference});
  return b;
 }
@@ -114,7 +117,7 @@ export function invoiceFor(db:Database,b:Booking):Invoice{
  if(b.invoice)return b.invoice;
  if(b.status!=='CONFIRMED'||b.paymentStatus!=='APPROVED'||!b.confirmedAt||!b.proof)throw new DomainError('STATE','Invoice is not available until approval.',409);
  const suffix=b.reference.replace(/^TN-/,'');const c=db.customers.find(x=>x.id===b.customerId);
- return {id:b.id,number:'INV-'+suffix,paymentReference:'PAY-'+suffix,confirmationReference:'CONF-'+suffix,transactionReference:'TX-'+suffix,bookingId:b.id,bookingReference:b.reference,customerId:b.customerId,customerName:c?.name||'Demo customer',customerEmail:c?.email||'customer@example.test',roomName:db.rooms.find(x=>x.id===b.roomId)?.name||b.roomId,issuedAt:b.confirmedAt,date:b.date,start:b.start,duration:b.duration,guests:b.guests,quote:structuredClone(b.quote),paidMinor:b.quote.totalMinor};
+ return {...(business(db)?{presentation:{name:settingsFor(db).general.name,contact:settingsFor(db).general.contact,footer:settingsFor(db).invoice.footer}}:{}),id:b.id,number:'INV-'+suffix,paymentReference:'PAY-'+suffix,confirmationReference:'CONF-'+suffix,transactionReference:'TX-'+suffix,bookingId:b.id,bookingReference:b.reference,customerId:b.customerId,customerName:c?.name||'Demo customer',customerEmail:c?.email||'customer@example.test',roomName:db.rooms.find(x=>x.id===b.roomId)?.name||b.roomId,issuedAt:b.confirmedAt,date:b.date,start:b.start,duration:b.duration,guests:b.guests,quote:structuredClone(b.quote),paidMinor:b.quote.totalMinor};
 }
 export function ensureInvoices(db:Database){let dirty=false;for(const b of db.bookings){if(b.status==='CONFIRMED'&&b.paymentStatus==='APPROVED'&&b.confirmedAt&&b.proof&&!b.invoice){b.invoice=invoiceFor(db,b);dirty=true}}return dirty}
 export function reviewBooking(db:Database,b:Booking,decision:ReviewDecision,reason:string,actor:string,now=clock(db)){
@@ -125,7 +128,7 @@ export function reviewBooking(db:Database,b:Booking,decision:ReviewDecision,reas
  if(clean.length>240)throw new DomainError('REASON','Reason must not exceed 240 characters.');
  if(decision==='APPROVE'){
   if(b.nicStatus!=='VERIFIED'||!b.proof||b.proof.reference!==b.reference||b.proof.amountMinor!==b.quote.totalMinor)throw new DomainError('EVIDENCE','Verified identity, matching proof and amount are required.',409);
-  b.status='CONFIRMED';b.paymentStatus='APPROVED';b.confirmedAt=iso(now);delete b.reason;b.invoice=invoiceFor(db,b);
+  b.status='CONFIRMED';b.paymentStatus='APPROVED';b.confirmedAt=iso(now);delete b.reason;b.invoice=invoiceFor(db,b);awardBooking(db,b.id);
  }else if(decision==='CLOSE'){b.status='CANCELLED';b.reason=clean;}
  else{b.status='PAYMENT_ACTION_REQUIRED';b.paymentStatus=decision==='REJECT'?'REJECTED':'INFO_REQUIRED';b.reason=clean;}
  b.reviewHistory??=[];b.reviewHistory.push({id:crypto.randomUUID(),decision,actor,at:iso(now),reason:clean||undefined,proof:b.proof?{...b.proof}:undefined});
@@ -137,5 +140,5 @@ export const accountMeta=(db:Database,id:string)=>{db.accountMeta??={};return db
 export function notificationsFor(db:Database,id:string){const meta=accountMeta(db,id);return db.bookings.filter(b=>b.customerId===id).flatMap(b=>{
  const events=(b.reviewHistory||[]).map(e=>({id:e.id,title:({APPROVE:'Booking confirmed — invoice ready',REJECT:'Payment rejected',REQUEST_INFO:'Additional information required',CLOSE:'Correction closed',SUBMIT:'Payment submitted',RESUBMIT:'Revised proof submitted'})[e.decision],detail:e.reason||b.reference,at:e.at,bookingId:b.id,read:meta.readNotifications.includes(e.id)}));
  return events;
- }).sort((a,b)=>b.at.localeCompare(a.at))}
-export function loyaltyFor(db:Database,id:string){const meta=accountMeta(db,id),earned=approvedInvoices(db).filter(i=>i.customerId===id).map(i=>({id:i.id,reference:i.bookingReference,points:Math.floor(i.paidMinor/10000),at:i.issuedAt}));const total=earned.reduce((n,e)=>n+e.points,0),used=meta.redemptions.reduce((n,r)=>n+r.points,0);return {earned,redemptions:meta.redemptions,balance:total-used,total,tier:total>=1000?'Platinum':total>=500?'Gold':total>=200?'Silver':'Bronze',rewards:(db.records.A25||[]).filter(r=>r.status==='Active').map(r=>({...r,points:r.points??(parseInt(r.value||'',10)||100)})),referral:'REF-'+id.slice(-8).toUpperCase()}}
+ }).concat((business(db)?.notifications||[]).filter(n=>n.customerId===id).map(n=>({...n,read:meta.readNotifications.includes(n.id)}))).sort((a,b)=>b.at.localeCompare(a.at))}
+export function loyaltyFor(db:Database,id:string){if(business(db)){const l=loyaltyState(db,id);return {...l,rewards:l.rewards.map(r=>({...r,detail:r.description,status:r.active?'Active':'Inactive',date:r.from,category:'Reward'}))}}const meta=accountMeta(db,id),earned=approvedInvoices(db).filter(i=>i.customerId===id).map(i=>({id:i.id,reference:i.bookingReference,points:Math.floor(i.paidMinor/10000),at:i.issuedAt}));const total=earned.reduce((n,e)=>n+e.points,0),used=meta.redemptions.reduce((n,r)=>n+r.points,0);return {earned,redemptions:meta.redemptions,balance:total-used,total,tier:total>=1000?'Platinum':total>=500?'Gold':total>=200?'Silver':'Bronze',rewards:(db.records.A25||[]).filter(r=>r.status==='Active').map(r=>({...r,points:r.points??(parseInt(r.value||'',10)||100)})),referral:'REF-'+id.slice(-8).toUpperCase()}}

@@ -1,6 +1,6 @@
-# EH01 enhancement traceability — 16 December 2026
+# EH01–EH02 enhancement traceability — 16 December 2026
 
-Essential baseline and Q1–Q3 owner replies govern this package. Original D-EH01–11
+Essential baseline, Q1–Q3 and EH02_DECISIONS.md owner replies govern these packages. Original D-EH01–11
 are still unavailable; this is a working acceptance register, not reconstructed approval.
 Base: `97df72b974dc9af6202bdb924f5e9c1f8bcbabab`. Branch: `feat/theater-new-enhancements`.
 
@@ -22,15 +22,15 @@ Base: `97df72b974dc9af6202bdb924f5e9c1f8bcbabab`. Branch: `feat/theater-new-enha
 | EH-12 | FULLY SIMULATED — mandatory/optional fixed/percentage fees with eligibility and itemized quote/invoice | Unit/request arithmetic + browser shared payment/invoice regression; fictional zero tax retained |
 | EH-13 | FULLY SIMULATED — conditional duration/guest/equipment charges and protected adjustment proposals | Unit/request; proposals are deliberately nonfinancial |
 | EH-14 | FULLY SIMULATED — service categories/photos/prices/quantity/rooms/activation/mandatory/basis | Unit/request mandatory/optional pricing; shared reusable CRUD |
-| EH-15 | NOT IMPLEMENTED — operational refund lifecycle reserved for WP02 | Typed reference contract only; cancellation never refunds |
+| EH-15 | FULLY SIMULATED — own paid-invoice requests, full/partial, synthetic evidence/history/notifications, all9 lifecycle states, policy snapshot, reasoned review/info/resubmit/reject/cancel/process/explicit completion | Domain/MSW + connected browser; capped reservations, idempotent separate refund journal, preserved invoice; no real payout |
 | EH-16 | FULLY SIMULATED — configurable synthetic fields/documents/review/validity/correction, history and mandatory payment gate | Unit/request + browser manual identity approval→payment→invoice; no actual identity files |
 | EH-17 | FULLY SIMULATED — typed scoped/effective prioritized conditions and actionable refusal | Unit/request + browser profile condition; no executable rules or disabled integrity checks |
-| EH-18 | REPRESENTATIVE INTERACTION — existing advertisement catalogue preserved | Advanced targeting/placements/metrics deferred WP02 |
-| EH-19 | REPRESENTATIVE INTERACTION — existing approved-spend points/reward actions preserved | Configurable tiers/expiry/event ledger deferred WP02 |
-| EH-20 | REPRESENTATIVE INTERACTION — existing fictional referral code/history preserved | Qualification/tree/financial rewards deferred WP02 |
-| EH-21 | REPRESENTATIVE INTERACTION — existing content catalogue preserved | Structured publishing/version/scheduling engine deferred WP02 |
-| EH-22 | PARTIALLY IMPLEMENTED — existing static concept hero preserved | Configurable multimedia publication deferred WP02 |
-| EH-23 | PARTIALLY IMPLEMENTED — typed versioned config/history, migration, shared evaluators, reservation/identity screens | Full A–P settings centre/import/export deferred WP02 |
+| EH-18 | FULLY SIMULATED — image/video/animated/slideshow/carousel/hero/banner/popup formats, draft/preview/schedule/publish/unpublish/archive/duplicate/order, local CTA/audience/placement/priority/frequency | Connected home/room/dashboard renderer and simulated session/day-deduplicated metrics; local sample video only |
+| EH-19 | FULLY SIMULATED — configured tiers/earning/expiry/bonus/reward eligibility/validity/limits, protected historical points, stable new awards, fixed/service benefit grants, nonstacked pricing, usage history | Domain/MSW + customer browser redemption; reversal obligation and incremental refund reversals; no actual cash benefits |
+| EH-20 | FULLY SIMULATED — direct/indirect visualization, expand/collapse/search/profile/history, scoped customer visibility, direct qualification/reward configuration and anti-self/cycle/duplicate/depth | Domain/MSW + browser hierarchy; approved paid booking required; indirect rewards locked off and refund-affected referrals flagged only |
+| EH-21 | FULLY SIMULATED — structured text/image/video/gallery/feature/banner/carousel/testimonial/FAQ/CTA blocks across required page/navigation/footer destinations; draft/order/visibility/preview/scheduled publication/history | Domain/MSW + browser published About and later-draft privacy; safe text/local media/routes, no executable source or unrestricted HTML |
+| EH-22 | FULLY SIMULATED — seven hero modes, text/CTA/desktop/mobile assets, ordered image/video slides, overlay/alignment/duration/transition/autoplay/loop/indicators/schedule/activation and actual homepage publication | Browser actual silent synthetic WebM playback/muted/reduced-motion gate, preview and homepage screenshot; no uploaded arbitrary video/transcoding |
+| EH-23 | PARTIALLY IMPLEMENTED — all16 A–P categories, canonical EH01 config/record reuse, provisional fields, search/validation/save/discard/default draft/preview/history/import/export/reset/unsaved warnings | Owner-authorized fallback, EH02_SETTINGS_REGISTER.md lists actual fields; exact original master Section23 individual-field completeness UNVERIFIED |
 
 ## Working integrations I01–I20
 
@@ -40,8 +40,12 @@ Base: `97df72b974dc9af6202bdb924f5e9c1f8bcbabab`. Branch: `feat/theater-new-enha
 | I08–I09 | Passed overnight/closure browser and unit coverage, buffer-conflict impact guard; acknowledged changes preserve accepted bookings |
 | I10–I12 | Passed room/calendar/quote offer integration, deterministic fee/charge/service calculations and protected accepted snapshots |
 | I13–I16 | Passed configurable manual identity/payment gate, condition refusal, eligible reschedule, canonical approval/invoice/cancellation and original workflow regression |
-| I17–I19 | NOT IMPLEMENTED in WP01 — WP02 refunds/rewards/referrals/CMS/ad/hero engines; not acceptance passes |
+| I17 | EH02 domain/request and browser: approval does not post; explicit completion posts once, caps remaining paid amount and preserves invoice |
+| I18 | EH02 domain/request + browser benefits/hierarchy: stable award/redemption/qualification events, anti-self/cycle/depth and cumulative new-point reversal; indirect rewards off |
+| I19 | EH02 domain/request + browser: published CMS/ad/hero rendering, later-draft privacy, schedules/targeting, safe local media and simulated metrics |
 | I20 | Passed additive migration/recovery/reset/role guards and original 39-route regression |
 
 These working IDs originate in the essential baseline, not the missing historical scenario register.
-See EH_WP01_HANDOFF.md for exact executed commands, evidence, failures corrected and limits.
+See EH_WP01_HANDOFF.md for historical WP01 evidence and EH_WP02_HANDOFF.md for current commands, results, corrections and limits.
+
+WP01 commit: `10fb853032a197e20ff0dea6db8fb121e4bd95cc`. WP02 latest evidence and exact commit resolution are in EH_WP02_HANDOFF.md. These are prototype-depth classifications, not production acceptance.

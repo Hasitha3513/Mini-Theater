@@ -40,7 +40,33 @@ Super administrator → Demo tools → Reset fictional data → confirm. The pre
 include held, pending, rejected, expired and confirmed bookings. Reset erases demo changes.
 Use [the 28-minute guide](docs/CLIENT_DEMO_GUIDE.md), starting from freshly reset data.
 
-## Rapid EH01 / WP01 enhancement update
+## Latest EH02 / WP02 business enhancement update
+
+Refund management, advertisement publication, loyalty benefits, direct-referral hierarchy,
+structured CMS, multimedia hero and the16-category configuration centre are now connected
+to the same fictional booking repository. Start at `/admin/operations/configuration` or
+use **Operations workspace**; customers use `/account/refunds`, `/account/loyalty` and
+`/account/referrals`. Required paid-invoice/refund/identity/permission guards remain active.
+
+[WP02 handoff](docs/enhancements/EH_WP02_HANDOFF.md),
+[all23 enhancement coverage](docs/enhancements/EH_TRACEABILITY.md),
+[settings field register](docs/enhancements/EH02_SETTINGS_REGISTER.md) and
+[provisional owner decisions](docs/enhancements/EH02_DECISIONS.md) record the exact scope.
+Original enhancement master Section23 fields are still unavailable; the owner authorized
+a labelled fallback. Do not claim exact master-field or production completeness.
+
+Current CLI: **77 unit/request tests**, typecheck and build pass. Final browser results
+and local screenshot paths are in the WP02 handoff. No dependency/lockfile changes.
+The original small synthetic silent WebM is local; no actual payments/refunds, external
+identity/banking/auth/email/SMS/analytics or cloud storage. ESLint/component suites remain
+unconfigured. Configuration export/import covers settings plus booking/NIC configuration,
+not a complete data backup. Existing delivery ZIP/CN acceptance reports remain historical.
+
+Browser QA: `node tests/eh02_browser_e2e.cjs` with externally provisioned Playwright/
+Chromium/axe, alongside the existing original and EH01 scripts. Normal local start/build
+commands above are unchanged. No push/deployment or new delivery ZIP in WP02.
+
+## Historical rapid EH01 / WP01 enhancement update
 
 The new shared operations workspace is at `/admin/operations/rooms` (super administrator;
 use **Operations workspace** in the sidebar footer). It includes room/media publication,

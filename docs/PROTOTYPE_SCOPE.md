@@ -42,3 +42,19 @@ limitations are in enhancements/EH_TRACEABILITY.md and EH_WP01_HANDOFF.md.
 
 EH-15 and EH-18–22 plus full EH-23 A–P configuration centre remain WP02. Only the
 shared typed configuration/migration/evaluator foundation is delivered for EH-23.
+
+
+## EH02 / WP02 current extension
+
+EH-15, EH-18–22 now have connected bounded frontend simulations: refund requests/review/
+explicit completion and separate financial journal; targeted scheduled advertisement
+publication; configured loyalty earning/redemption/expiry/bonus/fixed/service benefits;
+referral hierarchy and direct paid-booking qualification; structured CMS; seven-mode
+published hero with local synthetic video. Both customer/admin records remain canonical.
+
+All16 EH-23 settings categories are represented with actual integration or labelled
+simulation. Exact master-field completeness remains unverified because original
+Advanced System Settings §23 is unavailable; owner authorized the provisional fallback.
+See enhancements/EH02_SETTINGS_REGISTER.md and EH_WP02_HANDOFF.md. No production
+backend, integrations, actual refunds, indirect rewards or external publication.
+Earlier WP01/CN scope tables are historical and superseded only by these explicit updates.

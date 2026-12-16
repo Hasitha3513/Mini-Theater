@@ -1,3 +1,4 @@
+import type {BusinessState} from './business-model';
 import {z} from 'zod';
 export type MediaItem={id:string;kind:'image'|'video'|'layout'|'promotion';src:string;title:string;description:string;alt:string;featured:boolean};
 export type Profile={photo?:string;firstName:string;lastName:string;phones:string[];address:string;city:string;nic:string;birthDate:string;language:string;googleLinked:boolean;passwordChangedAt?:string};
@@ -15,7 +16,7 @@ export type Condition=Scope&{id:string;name:string;type:'profile'|'minDuration'|
 export type IdentityConfig={fields:string[];documents:string[];optionalDocuments:string[];validDays:number;requireReview:boolean};
 export type EnhancementConfig={holdMinutes:number;minHoldMinutes:number;maxHoldMinutes:number;warningMinutes:number;paymentDeadlineMinutes:number;extensionsEnabled:false;minDuration:number;maxDuration:number;maxAdvanceDays:number;startIncrement:number;requirePolicies:boolean;identity:IdentityConfig};
 export type RefundReference={id:string;bookingId:string;requestedMinor:number;status:'Requested'|'Under Review'|'Information Required'|'Approved'|'Partially Approved'|'Rejected'|'Processing'|'Completed'|'Cancelled'};
-export type EnhancementState={version:1;config:EnhancementConfig;configVersion:number;configHistory:{version:number;at:string;reason:string;config:EnhancementConfig}[];schedules:Schedule[];closures:Closure[];commercial:CommercialRule[];conditions:Condition[];assets:Asset[];layouts:LayoutRecord[];refunds:RefundReference[]};
+export type EnhancementState={version:1;business?:BusinessState;config:EnhancementConfig;configVersion:number;configHistory:{version:number;at:string;reason:string;config:EnhancementConfig}[];schedules:Schedule[];closures:Closure[];commercial:CommercialRule[];conditions:Condition[];assets:Asset[];layouts:LayoutRecord[];refunds:RefundReference[]};
 export const DEFAULT_CONFIG:EnhancementConfig={holdMinutes:30,minHoldMinutes:5,maxHoldMinutes:60,warningMinutes:5,paymentDeadlineMinutes:30,extensionsEnabled:false,minDuration:1,maxDuration:4,maxAdvanceDays:365,startIncrement:30,requirePolicies:false,identity:{fields:[],documents:[],optionalDocuments:[],validDays:365,requireReview:false}};
 export const profileCompletion=(p:Profile|undefined)=>p?Math.round([p.firstName,p.lastName,p.phones.length,p.address,p.city,p.nic,p.photo].filter(Boolean).length/7*100):0;
 export const safeMedia=(s:string)=>/^\/images\/[\w.-]+$/.test(s)||/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s)&&s.length<=350000;

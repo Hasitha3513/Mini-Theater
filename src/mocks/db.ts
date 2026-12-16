@@ -10,8 +10,8 @@ export function read():Database{
  let db:Database;
  try{db=JSON.parse(text);if(![1,2].includes(db.schema)||!Array.isArray(db.rooms)||!Array.isArray(db.bookings)||!Array.isArray(db.customers)||!Number.isFinite(db.clockOffset))throw Error('schema');}
  catch{throw new DomainError('STORAGE','Demo data is incompatible. Use the explicit administrator demo reset.',409)}
- let migrated=false;try{if(db.schema===1){localStorage.setItem(STORAGE_KEY+':pre-enhancements',text!)}migrated=migrateEnhancements(db)}catch{throw new DomainError('STORAGE','Existing demo data could not be migrated safely; it was retained. Export or reset explicitly.',409)}
- const changed=reconcile(db,clock(db));if(ensureInvoices(db)||changed||migrated)save(db);
+ const invoicesAdded=ensureInvoices(db);let migrated=false;try{if(db.schema===2&&!db.enhancements?.business&&!localStorage.getItem(STORAGE_KEY+':pre-business'))localStorage.setItem(STORAGE_KEY+':pre-business',text!);if(db.schema===1){localStorage.setItem(STORAGE_KEY+':pre-enhancements',text!)}migrated=migrateEnhancements(db)}catch{throw new DomainError('STORAGE','Existing demo data could not be migrated safely; it was retained. Export or reset explicitly.',409)}
+ const changed=reconcile(db,clock(db));if(invoicesAdded||changed||migrated)save(db);
  return db;
 }
 export function actor(request:Request,db?:Database):Persona{

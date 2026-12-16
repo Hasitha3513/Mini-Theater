@@ -1,0 +1,8 @@
+import {api} from './api';
+import type {Database} from '../domain/model';
+import type {BusinessSettings,Content,Hero,Advertisement,BusinessState} from '../domain/business-model';
+import type {loyaltyState,refundEligible} from '../domain/business-rules';
+export type BusinessWorkspace=Database&{now:number};
+export type PublicBusiness={now:number;general:BusinessSettings['general'];appearance:BusinessSettings['appearance'];website:BusinessSettings['website'];invoice:BusinessSettings['invoice'];inventory:BusinessSettings['inventory'];content:Content[];hero?:Hero;advertisements:Advertisement[];tiers:BusinessSettings['loyalty']['tiers']};
+export type BusinessAccount={now:number;referralNames:Record<string,string>;loyalty:ReturnType<typeof loyaltyState>;referrals:BusinessState['referrals'];referralSettings:BusinessSettings['referral'];refunds:BusinessState['refunds'];refundSettings:BusinessSettings['refund'];completedRefunds:BusinessState['refundLedger'];benefits:BusinessState['benefits']};
+export const businessApi={public:()=>api<PublicBusiness>('/business/public'),workspace:()=>api<BusinessWorkspace>('/business/workspace'),account:()=>api<BusinessAccount>('/business/account'),publication:(data:unknown)=>api('/business/publication','POST',data),settings:(data:unknown)=>api('/business/settings','POST',data),refund:(data:unknown)=>api('/business/refunds','POST',data),refundAction:(id:string,data:unknown)=>api('/business/refunds/'+id,'POST',data),eligibility:(id:string)=>api<ReturnType<typeof refundEligible>>('/business/refund-eligibility/'+id),redeem:(rewardId:string,key:string)=>api('/business/redeem','POST',{rewardId,key}),referral:(data:unknown)=>api('/business/referrals','POST',data),metric:(data:unknown)=>api('/business/metrics','POST',data)};

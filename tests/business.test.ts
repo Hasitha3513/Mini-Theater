@@ -1,7 +1,8 @@
+import {primeVerifiedFixture} from './verified-fixture';
 import {afterAll,beforeAll,beforeEach,describe,expect,it,vi} from 'vitest';
 import {setupServer} from 'msw/node';
 import {handlers} from '../src/mocks/handlers';
-import {seed} from '../src/domain/seed';
+import {seed} from './verified-fixture';
 import {migrateEnhancements} from '../src/domain/enhancement-migration';
 import {business,awardBooking,loyaltyState,linkReferral,reverseRefundPoints} from '../src/domain/business-rules';
 import {businessSettingsSchema,newAd,newHero,newBlock} from '../src/domain/business-model';
@@ -9,7 +10,7 @@ import {ensureInvoices,clock,venueDate,nextDate,reserve,setNic,submitProof,revie
 import type {Database} from '../src/domain/model';
 import type {Refund} from '../src/domain/business-model';
 const storage=new Map<string,string>(),server=setupServer(...handlers),admin='admin:super',demo='customer:customer-demo';
-beforeAll(()=>{vi.stubGlobal('location',{href:'http://business.test/'});vi.stubGlobal('localStorage',{getItem:(k:string)=>storage.get(k)||null,setItem:(k:string,v:string)=>storage.set(k,v),removeItem:(k:string)=>storage.delete(k)});server.listen({onUnhandledRequest:'error'})});beforeEach(()=>storage.clear());afterAll(()=>{server.close();vi.unstubAllGlobals()});
+beforeAll(()=>{vi.stubGlobal('location',{href:'http://business.test/'});vi.stubGlobal('localStorage',{getItem:(k:string)=>storage.get(k)||null,setItem:(k:string,v:string)=>storage.set(k,v),removeItem:(k:string)=>storage.delete(k)});server.listen({onUnhandledRequest:'error'})});beforeEach(()=>{storage.clear();primeVerifiedFixture(storage)});afterAll(()=>{server.close();vi.unstubAllGlobals()});
 async function req(path:string,method='GET',body?:unknown,persona=admin){const r=await fetch('http://business.test/api/demo'+path,{method,headers:{'Content-Type':'application/json','X-Demo-Persona':persona},...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:r.status,data:await r.json()}}
 const action=(id:string,action:string,approvedMinor?:number,persona=admin)=>req('/business/refunds/'+id,'POST',{action,approvedMinor,reason:'DEMO financial review',documents:['DEMO supporting note']},persona);
 async function refund(amount?:number){const invoice=(await req('/invoices/demo-confirmed')).data;const r=await req('/business/refunds','POST',{bookingId:'demo-confirmed',requestedMinor:amount||invoice.paidMinor,reason:'DEMO refund reason',explanation:'Fictional supporting explanation',documents:['DEMO refund evidence']},demo);expect(r.status).toBe(200);return r.data}

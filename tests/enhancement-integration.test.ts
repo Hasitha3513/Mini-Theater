@@ -1,3 +1,4 @@
+import {primeVerifiedFixture,verifyFixtureCustomer} from './verified-fixture';
 import {readFileSync} from 'node:fs';
 import {layoutInk} from '../src/domain/layout';
 import {afterAll,beforeAll,beforeEach,describe,expect,it,vi} from 'vitest';
@@ -8,7 +9,7 @@ import {blankLayout} from '../src/domain/enhancement-model';
 import {newAd,newBlock,newHero} from '../src/domain/business-model';
 const storage=new Map<string,string>(),server=setupServer(...handlers),admin='admin:super',customer='customer:customer-demo';
 beforeAll(()=>{vi.stubGlobal('location',{href:'http://integration.test/'});vi.stubGlobal('localStorage',{getItem:(k:string)=>storage.get(k)||null,setItem:(k:string,v:string)=>storage.set(k,v),removeItem:(k:string)=>storage.delete(k)});server.listen({onUnhandledRequest:'error'})});
-beforeEach(()=>{storage.clear();if(process.env.THEATER_NEW_RECOVERY_FIXTURE)storage.set('theater-new:demo-data:v1',readFileSync(process.env.THEATER_NEW_RECOVERY_FIXTURE,'utf8'))});afterAll(()=>{server.close();vi.unstubAllGlobals()});
+beforeEach(()=>{storage.clear();primeVerifiedFixture(storage);if(process.env.THEATER_NEW_RECOVERY_FIXTURE){const db=JSON.parse(readFileSync(process.env.THEATER_NEW_RECOVERY_FIXTURE,'utf8'));for(const c of db.customers)verifyFixtureCustomer(db,c.id);storage.set('theater-new:demo-data:v1',JSON.stringify(db))}});afterAll(()=>{server.close();vi.unstubAllGlobals()});
 async function req(path:string,method='GET',data?:unknown,persona=admin){const response=await fetch('http://integration.test/api/demo'+path,{method,headers:{'Content-Type':'application/json','X-Demo-Persona':persona},...(data===undefined?{}:{body:JSON.stringify(data)})});return {status:response.status,data:await response.json()}}
 const workspace=async()=>(await req('/enhancements/workspace')).data;
 const command=(entity:string,data:unknown,id?:string,action='save')=>req('/enhancements/command','POST',{entity,data,id,action,reason:'DEMO integration acceptance',acknowledgeImpact:true});

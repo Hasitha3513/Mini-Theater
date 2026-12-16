@@ -1,10 +1,11 @@
+import {migrateIdentity} from './identity';
 import {validateMigration} from './migration-validation';
 import {migrateBusiness} from './business-rules';
 import type {Database} from './model';
 import {blankLayout,DEFAULT_CONFIG,emptyProfile,configSchema} from './enhancement-model';
 /** Additive schema migration: do not rewrite accepted bookings, invoices or expiry. */
 export function migrateEnhancements(db:Database):boolean{
- const staged=structuredClone(db);const changed=upgrade(staged);validateMigration(staged);if(changed)Object.assign(db,staged);return changed;
+ const staged=structuredClone(db);const enhanced=upgrade(staged),identity=migrateIdentity(staged),changed=enhanced||identity;validateMigration(staged);if(changed)Object.assign(db,staged);return changed;
 }
 function upgrade(db:Database):boolean{
  if(db.schema===2){if(!db.enhancements||db.enhancements.version!==1||!configSchema.safeParse(db.enhancements.config).success||!['schedules','closures','commercial','conditions','assets','layouts','refunds','configHistory'].every(key=>Array.isArray((db.enhancements as unknown as Record<string,unknown>)[key])))throw Error('Unsupported enhancement data');return migrateBusiness(db)}

@@ -1,3 +1,4 @@
+import {identityEligibility} from './identity';
 import {business,loyaltyState,awardBooking,settingsFor} from './business-rules';
 import {configFor,publishedRoom,operatingReason,bookingConditionReason,configuredPrice,commercialAmounts,configuredBuffer,assertIntegrityTotals,applicableRules} from './enhancement-rules';
 import type {Booking,Database,Extra,Quote,Selection,Slot,Invoice,ReviewDecision} from './model';
@@ -74,6 +75,7 @@ export function quote(db:Database,s:Selection,customerId?:string):Quote{
  const result:Quote={baseMinor,extras,feeMinor:feeMinor+additional,discountMinor:amounts.discountMinor,taxMinor,totalMinor:Math.max(0,baseMinor+extras.reduce((n,x)=>n+x.amountMinor,0)+feeMinor+additional-amounts.discountMinor),currency:'LKR',code:code||undefined,...(amounts.lines.length?{lines:amounts.lines}:{}),...(amounts.offerId?{offerId:amounts.offerId}:{}),...(amounts.benefitId?{benefitId:amounts.benefitId}:{})};assertIntegrityTotals(result);return result;
 }
 export function reserve(db:Database,s:Selection,customerId:string,now=clock(db),acceptedQuote?:Quote):Booking{
+ const identity=identityEligibility(db,customerId,now);if(!identity.eligible)throw new DomainError('IDENTITY_REQUIRED',identity.reason,403);
  reconcile(db,now);
  const c=db.customers.find(c=>c.id===customerId&&c.status==='Active'&&c.verifiedEmail);
  if(!c)throw new DomainError('ACCOUNT','A verified demo account is required.',403);
@@ -84,7 +86,7 @@ export function reserve(db:Database,s:Selection,customerId:string,now=clock(db),
  const fingerprint=(v:Quote)=>JSON.stringify([v.baseMinor,v.feeMinor,v.discountMinor,v.taxMinor,v.totalMinor,v.currency,v.code||'',v.extras.map(e=>[e.serviceId,e.name,e.quantity,e.unitMinor,e.amountMinor]),v.lines||[],v.offerId||'',v.benefitId||'']);
  if(acceptedQuote&&fingerprint(acceptedQuote)!==fingerprint(q))throw new DomainError('QUOTE_CHANGED','The demo price changed. Review the refreshed itemized quote, then reserve again.',409);
  const id=crypto.randomUUID(),reference='TN-'+id.slice(0,8).toUpperCase();
- const b:Booking={...s,quote:q,id,reference,customerId,status:'HELD',nicStatus:'NOT_STARTED',paymentStatus:'NOT_SUBMITTED',startAt:iso(from),endAt:iso(to),heldAt:iso(now),expiresAt:iso(now+configFor(db).holdMinutes*60000),holdPolicy:{minutes:configFor(db).holdMinutes,warningMinutes:configFor(db).warningMinutes},identityPolicy:structuredClone(configFor(db).identity)};
+ const b:Booking={...s,quote:q,id,reference,customerId,status:'HELD',nicStatus:'VERIFIED',paymentStatus:'NOT_SUBMITTED',startAt:iso(from),endAt:iso(to),heldAt:iso(now),expiresAt:iso(now+configFor(db).holdMinutes*60000),holdPolicy:{minutes:configFor(db).holdMinutes,warningMinutes:configFor(db).warningMinutes},identityPolicy:structuredClone(configFor(db).identity)};
  if(q.offerId){const offer=db.enhancements?.commercial.find(r=>r.id===q.offerId);if(offer)offer.uses++}
  if(q.benefitId){const benefit=business(db)?.benefits.find(v=>v.id===q.benefitId);if(benefit)benefit.usedBookingId=b.id}
  db.bookings.unshift(b);db.audit.unshift({id:crypto.randomUUID(),at:iso(now),actor:c.name,action:'Room held',reference});

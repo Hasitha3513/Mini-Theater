@@ -87,3 +87,13 @@ are shared across applications. Native React/HTML renders structured CMS, ads, t
 settings and video; one23,871-byte original silent WebM adds no player dependency.
 Current validation:77 unit/request tests in4 files, typecheck/build pass. Latest browser
 results are in enhancements/EH_WP02_HANDOFF.md; ESLint/component suites still absent.
+
+
+## EH03 integration update
+
+No package/lockfile changes, installs or new UI framework. Existing native details/summary,
+Lucide and shared tokens provide grouped navigation. Typed availability DTOs now expose
+shared eligible offer names; the existing room gallery reuses SafeVisual/local WebM.
+Availability preserves buffers from either adjacent allocation. SVG ink is derived from
+fill luminance. Existing Vitest/MSW and external Playwright/axe validate the integration;
+current executed counts and limits are in enhancements/EH03_FINAL_REPORT.md.

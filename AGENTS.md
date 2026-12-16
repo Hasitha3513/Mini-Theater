@@ -88,3 +88,20 @@ Final prototype: docs/FINAL_DELIVERY_REPORT.md, docs/FINAL_TRACEABILITY.md, docs
   fallback in EH02_SETTINGS_REGISTER.md; do not claim exact master-field completeness.
 - Current task explicitly authorizes the WP02 commit on feat/theater-new-enhancements.
   No main modification, merge, push, deployment or WP03 packaging in this package.
+
+
+## EH03 final integration / GitHub delivery
+- The latest EH03 task explicitly authorizes a final validated commit and non-force push
+  of feat/theater-new-enhancements to origin, with upstream tracking. Preserve main;
+  never merge/rebase/reset/force-push to resolve a remote conflict without authorization.
+- Current requirements/tests and handoff: enhancements/EH03_FINAL_REPORT.md and
+  EH03_ARCHITECTURE_INVENTORY.md under docs. INT-01–INT-20 are the owner-supplied final
+  scenario IDs, distinct from the essential baseline's earlier working I01–I20.
+- Test requested1920/1440/1366/1024/768/390/360 widths in light/dark, critical workflows,
+  role guards and finance/idempotency. Preserve snapshots, both-reservation buffers,
+  native accessible labels and one canonical mock repository. No new dependencies.
+- Missing master enhancement settings fields remain unverified with authorized fallback;
+  keep conditional readiness and explicit limits rather than claiming full completeness.
+- Exclude private governance/credentials/sensitive files, ignored evidence/caches/builds/
+  dependencies/ZIPs from Git. Preserve local artifacts. Push is source delivery only,
+  not website deployment. Stop after the report and verified branch synchronization.

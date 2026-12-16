@@ -1,5 +1,5 @@
 import {business,loyaltyState,awardBooking,settingsFor} from './business-rules';
-import {configFor,publishedRoom,operatingReason,bookingConditionReason,configuredPrice,commercialAmounts,configuredBuffer,assertIntegrityTotals} from './enhancement-rules';
+import {configFor,publishedRoom,operatingReason,bookingConditionReason,configuredPrice,commercialAmounts,configuredBuffer,assertIntegrityTotals,applicableRules} from './enhancement-rules';
 import type {Booking,Database,Extra,Quote,Selection,Slot,Invoice,ReviewDecision} from './model';
 export const HOLD_MS=30*60*1000;
 export const VENUE_TZ='Asia/Colombo';
@@ -42,12 +42,12 @@ export function slotReason(db:Database,s:Pick<Selection,'roomId'|'date'|'start'|
  const weekday=new Date(s.date+'T12:00:00Z').getUTCDay(), template=db.records.A07?.find(r=>r.id===((weekday===0||weekday===6)?'A07-002':'A07-001'));
  if(template?.status==='Inactive')return 'Demo slot template disabled';
  if(db.blocks.some(b=>b.roomId===s.roomId&&overlap(from-configuredBuffer(db,s)*60000,to+configuredBuffer(db,s)*60000,Date.parse(b.startAt),Date.parse(b.endAt))))return 'Maintenance block';
- const b=db.bookings.find(b=>b.roomId===s.roomId&&ACTIVE_LOCKS.has(b.status)&&!expires(b,now)&&overlap(from-configuredBuffer(db,s)*60000,to+configuredBuffer(db,s)*60000,Date.parse(b.startAt),Date.parse(b.endAt)));
+ const b=db.bookings.find(b=>b.roomId===s.roomId&&ACTIVE_LOCKS.has(b.status)&&!expires(b,now)&&overlap(from-Math.max(configuredBuffer(db,s),configuredBuffer(db,b))*60000,to+Math.max(configuredBuffer(db,s),configuredBuffer(db,b))*60000,Date.parse(b.startAt),Date.parse(b.endAt)));
  if(b)return b.status==='HELD'?'Temporarily held':b.status==='PENDING_PAYMENT_VERIFICATION'?'Awaiting review':'Reserved';
 }
-export function slots(db:Database,roomId:string,date:string,duration:number,guests:number,now=clock(db)):Slot[]{
- const result:Slot[]=[];
- for(let m=0;m<1440;m+=configFor(db).startIncrement){const start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');const reason=slotReason(db,{roomId,date,start,duration,guests},now);result.push({start,end:timeLabel(venueInstant(date,start)+duration*3600000),available:!reason,reason});}
+export function slots(db:Database,roomId:string,date:string,duration:number,guests:number,now=clock(db),customerId?:string):Slot[]{
+ const result:Slot[]=[],validRoom=db.rooms.some(r=>r.id===roomId&&publishedRoom(r));
+ for(let m=0;m<1440;m+=configFor(db).startIncrement){const start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');const reason=slotReason(db,{roomId,date,start,duration,guests},now);const selection={roomId,date,start,duration,guests,extras:[]},base=validRoom?configuredPrice(db,selection,customerId):0,offers=validRoom?applicableRules(db,selection,'offer',customerId,base).map(o=>o.name):[];result.push({start,end:timeLabel(venueInstant(date,start)+duration*3600000),available:!reason,reason,...(offers.length?{offers}:{})});}
  return result;
 }
 export function quote(db:Database,s:Selection,customerId?:string):Quote{

@@ -1,3 +1,7 @@
+> Current enhancement acceptance/delivery: [EH03 final report](enhancements/EH03_FINAL_REPORT.md).
+> The CN-07 report below is preserved historical evidence; its READY label and old ZIP
+> do not establish complete acceptance of the expanded enhancement scope.
+
 # Theater New — final Codex prototype delivery (CN-07)
 
 16 December 2026 (Asia/Colombo). **READY for the approved guided frontend-only client

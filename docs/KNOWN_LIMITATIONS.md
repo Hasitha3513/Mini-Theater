@@ -68,3 +68,21 @@ Unresolved production policies and missing historical register details remain in
 UNRESOLVED_CLIENT_DECISIONS.md. Do not reconstruct or claim new approvals. Real
 integrations, privacy/security, concurrency, tax/refunds and production operations are
 future work requiring validated requirements and a separate implementation scope.
+
+
+## EH03 acceptance clarification
+
+Current enhancement readiness is CONDITIONAL, superseding historical CN-07 readiness for
+this expanded scope. Exact master Section23 fields/D-EH definitions remain unavailable;
+owner authorized the documented fallback. Room galleries now play the existing original
+synthetic WebM; arbitrary video upload/transcoding remains absent. Additional CMS policy
+pages require content/publication; no approved legal policy copy is supplied.
+
+EH03 fixes missing slot-offer annotations/base-value/persona alignment, both-allocation
+turnaround buffers, unavailable-room headings/return actions, custom SVG ink contrast and
+native gallery/offer accessible labels. Existing confirmed bookings affected by explicitly
+acknowledged later hours/closure changes are preserved for manual operational review;
+new reservations cannot bypass current hours, closures, conflicts or past-date checks.
+Known nonblocking build/MSW warnings, local-only concurrency/storage limits, representative
+legacy catalogues, settings-field reconciliation and full assistive-technology/cross-browser
+certification remain as documented. No real banking/identity/customer information is used.

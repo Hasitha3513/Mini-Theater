@@ -7,3 +7,5 @@ export function boundObject(o:LayoutObject,p:Pick<LayoutPlan,'width'|'height'>,s
 }
 export function newLayoutObject(kind:LayoutKind,p:LayoutPlan):LayoutObject{const [width,height,fill]=objectSizes[kind];return boundObject({id:crypto.randomUUID(),kind,label:kind.charAt(0).toUpperCase()+kind.slice(1),x:kind==='screen'?50:50+(Math.max(0,p.objects.length-(p.objects.some(o=>o.kind==='screen')?1:0))%4)*180,y:kind==='screen'?30:180+Math.floor(Math.max(0,p.objects.length-(p.objects.some(o=>o.kind==='screen')?1:0))/4)*150,width,height,rotation:0,fill},p,50)}
 export function duplicateObjects(p:LayoutPlan,ids:string[]):LayoutPlan{return {...p,objects:[...p.objects,...p.objects.filter(o=>ids.includes(o.id)).map(o=>boundObject({...o,id:crypto.randomUUID(),x:o.x+50,y:o.y+50,label:o.label+' copy'},p))]}}
+/** Pick readable ink for custom object fills in either theme. */
+export function layoutInk(fill:string){const rgb=fill.slice(1).match(/../g)?.map(v=>parseInt(v,16)/255)||[1,1,1],linear=rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];return luminance>.179?'#000000':'#ffffff'}

@@ -58,3 +58,14 @@ Advanced System Settings §23 is unavailable; owner authorized the provisional f
 See enhancements/EH02_SETTINGS_REGISTER.md and EH_WP02_HANDOFF.md. No production
 backend, integrations, actual refunds, indirect rewards or external publication.
 Earlier WP01/CN scope tables are historical and superseded only by these explicit updates.
+
+
+## EH03 final scope/readiness
+
+The final task authorizes critical integration/UI/accessibility corrections, requested
+seven-width validation, explicit INT-01–INT-20 acceptance, essential docs and non-force
+GitHub branch delivery, with main preserved. Current readiness is CONDITIONAL for this
+expanded guided demonstration: broader room-media upload and original enhancement master
+individual-field reconciliation remain partial/unverified. No production/deployment
+scope added. Consult enhancements/EH03_FINAL_REPORT.md for the current evidence rather
+than treating historical CN-07/EH01/EH02 counts as fresh acceptance.

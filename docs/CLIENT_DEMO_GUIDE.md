@@ -75,3 +75,35 @@ restart the local server and, if necessary, clear only that demo origin’s site
 reload and reset. This discards demo changes; do not clear unrelated browser data.
 Use a fresh unused fictional email after reset, and rerun the normal journey before
 presenting. Never work around a mock error by connecting a real service.
+
+## EH03 enhancement demonstration — current 28-minute sequence
+
+Use the enhancement branch checkout rather than an old CN-07 ZIP. Start with the commands
+above; dev5173 or compiled preview4179, one origin and one writer tab. The original
+sequence above is historical; this sequence includes the current enhancement studios.
+Never upload real identity/slip/customer records or present a simulated transfer as paid.
+
+| Minutes | Demonstration |
+| --- | --- |
+|0–2 | Introduce the fictional frontend prototype, conditional coverage and same-origin records. Admin login, reset; show grouped operations navigation and preserved39-module menu |
+|2–5 | Public rooms/search, room details/galleries. In Room studio edit a draft, keep an image and add the included synthetic video, explicitly publish with impact acknowledgement where requested; show gallery playback. In2D designer add/select/move/undo, save/publish and show customer zoom/object information; no individual-seat booking |
+|5–7 | Operating hours/closures and pricing/promotion configuration. Create a published20% offer for Aurora after18:00, valid tomorrow, with a unique name. Show homepage/offers/room, calendar star and actual slot marker, then shared quote. Acknowledge preserved future bookings if changing their operational hours |
+|7–13 | Customer `asha@example.test` / `demo1234` (or register a new fictional account). Select available room/date/time/duration/guests, add a snack, review itemized price and reserve. Show timestamp countdown and refresh recovery. Complete synthetic NIC; if manual review configured, switch admin to approve evidence. Show NOT A REAL ACCOUNT instructions, included slip, pending queue, admin approval, customer confirmation/invoice/PDF/history/notifications |
+|13–17 | Customer Refunds → select an approved paid invoice, request amount/reason and synthetic supporting note. Admin Refund management → start review → partial approval; show zero completed-refund total. Begin processing → explicit completion. Show separate journal, customer transaction/notification and unchanged original invoice. No actual funds transferred |
+|17–20 | Loyalty profile/progress/history. Configure a1-point demonstration reward in configuration H if the seeded rewards exceed balance; redeem once, show limit and earned fixed/service benefit. In referral hierarchy link two synthetic customers, show pending relationship and expansion; qualification requires a later approved booking. Indirect rewards stay disabled |
+|20–24 | CMS studio: draft an About text block, preview, save and prove website unchanged; publish, refresh About, then edit another private draft. Advertisement studio: publish a sample home/room/banner placement, open customer placement and note simulated metrics. Hero studio: preview/publish static, slideshow or silent-video mode; show muted media/reduced-motion fallback |
+|24–27 | Configuration centre A–P search; change a harmless business label with reason/save confirmation, view shared footer/new invoice presentation. Show settings export/import as unsaved draft, discard, history and locked integrity fields. Demonstrate light/dark, narrow mobile layout, keyboard navigation and a dialog |
+|27–28 | State remaining limitations and client decisions. Reset fictional data explicitly if appropriate; reset removes published demo changes. No website deployment, real identity/payment service or production-readiness claim |
+
+Optional negative branches: instant hold expiration/released interval, conflicting booking,
+failed NIC, rejected slip/correction, refund info-request/resubmission/rejection/cancellation.
+Original browser regression executes these core scenarios; do not compress all branches
+into the normal28-minute walkthrough. Changing hold duration affects new reservations;
+existing timestamps and accepted invoice/price/identity-policy snapshots stay preserved.
+
+Terms/privacy retain baseline fictional copy. Additional refund/cancellation/booking policy
+pages can be created/published through their CMS destinations; no approved legal copy is
+shipped for those destinations. Explain provisional defaults, not legal entitlements.
+Room video is original synthetic artwork; arbitrary uploaded video is not implemented.
+Exact master Section23 settings reconciliation and broader production requirements remain
+open. See enhancements/EH03_FINAL_REPORT.md and KNOWN_LIMITATIONS.md before presenting.

@@ -18,6 +18,6 @@ export type Block = {id:string;roomId:string;startAt:string;endAt:string;reason:
 export type ModuleRecord = {id:string;name:string;category:string;status:string;detail:string;date:string;value?:string;amountMinor?:number;ownerId?:string;points?:number;code?:string;discountType?:'percentage'|'fixed';discountValue?:number;effectiveFrom?:string;effectiveTo?:string};
 export type AuditEvent = {id:string;at:string;actor:string;action:string;reference:string};
 export type Database = {schema:1|2;clockOffset:number;rooms:Room[];services:Service[];customers:Customer[];bookings:Booking[];blocks:Block[];records:Record<string,ModuleRecord[]>;audit:AuditEvent[];accountMeta?:Record<string,AccountMeta>;enhancements?:EnhancementState};
-export type Slot = {start:string;end:string;available:boolean;reason?:string};
+export type Slot = {start:string;end:string;available:boolean;reason?:string;offers?:string[]};
 
 export type AccountMeta = {readNotifications:string[];news:boolean;reminders:boolean;redemptions:{id:string;rewardId:string;name:string;points:number;at:string}[]};

@@ -40,7 +40,24 @@ Super administrator → Demo tools → Reset fictional data → confirm. The pre
 include held, pending, rejected, expired and confirmed bookings. Reset erases demo changes.
 Use [the 28-minute guide](docs/CLIENT_DEMO_GUIDE.md), starting from freshly reset data.
 
-## Latest EH02 / WP02 business enhancement update
+## EH03 final enhancement delivery
+
+Current readiness and all20 mandatory integration results:
+[final enhancement report](docs/enhancements/EH03_FINAL_REPORT.md).
+[Current module inventory](docs/MODULE_INVENTORY.md),
+[screens/navigation/data/API inventory](docs/enhancements/EH03_ARCHITECTURE_INVENTORY.md)
+and [updated28-minute demo guide](docs/CLIENT_DEMO_GUIDE.md).
+
+Use branch `feat/theater-new-enhancements`. EH03 groups the operations navigation,
+connects shared offer eligibility to actual time slots, plays the existing original
+synthetic room video, protects both reservations' turnaround buffers and improves
+SVG label contrast/error headings/native accessible gallery labels. No dependency change.
+The authoritative enhancement master individual fields remain unavailable; exact
+completeness is not claimed. See the final report for fresh CLI/browser evidence,
+conditional readiness and GitHub delivery verification. Old CN/EH01/EH02 reports and ZIP
+are historical; source delivery is not deployment or production approval.
+
+## Historical EH02 / WP02 business enhancement update
 
 Refund management, advertisement publication, loyalty benefits, direct-referral hierarchy,
 structured CMS, multimedia hero and the16-category configuration centre are now connected

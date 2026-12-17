@@ -5,7 +5,7 @@ const metadata=z.record(z.string(),z.unknown());
 export const profileSchema=z.object({account_id:z.string(),profile:metadata,identity_status:z.string(),identity_snapshot:metadata,identity_expires_at:z.string().nullable(),booking_eligible:z.boolean(),identity_validation:z.literal('simulated')});
 export const uploadSchema=z.object({id:z.string(),purpose:z.string(),status:z.string(),size:z.number(),content_type:z.string(),expires_at:z.string(),validation:metadata});
 export const roomSchema=z.object({id:z.string(),name:z.string(),description:z.string(),capacity:z.number(),hourly_minor:z.number(),min_minutes:z.number(),max_minutes:z.number(),step_minutes:z.number(),buffer_minutes:z.number(),extras:z.array(z.object({id:z.string(),name:z.string(),amount_minor:z.number(),per_hour:z.boolean(),mandatory:z.boolean()})),opening:z.array(z.object({weekday:z.number(),start_minute:z.number(),end_minute:z.number()})),timezone:z.string()});
-export const quoteSchema=z.object({fingerprint:z.string().optional(),currency:z.string(),total_minor:z.number(),lines:z.array(z.object({name:z.string(),amount_minor:z.number()})),policy:metadata});
+export const quoteSchema=z.object({fingerprint:z.string().optional(),currency:z.string(),total_minor:z.number(),lines:z.array(z.object({name:z.string(),amount_minor:z.number()})),policy:metadata,applied_offer:z.object({id:z.string(),name:z.string()}).optional()});
 export const bookingSchema=z.object({id:z.string(),reference:z.string(),owner_id:z.string(),room_id:z.string(),status:z.string(),start_at:z.string(),end_at:z.string(),expires_at:z.string(),server_now:z.string(),quote:quoteSchema,payment:metadata,invoice:metadata});
 export const refundSchema=z.object({id:z.string(),booking_id:z.string(),status:z.string(),requested_minor:z.number(),approved_minor:z.number(),completion_available:z.boolean().default(false),reason:z.string(),history:z.array(metadata),policy:metadata});
 export const eventSchema=z.object({id:z.string(),kind:z.string(),booking_id:z.string().nullable(),amount_minor:z.number(),points:z.number(),data:metadata,created_at:z.string()});
@@ -20,6 +20,12 @@ export type Quote=z.infer<typeof quoteSchema>;
 export type BookingRequest={room_id:string;start_at:string;duration_minutes:number;guests:number;services:string[];discount_code:string;quote_fingerprint?:string;idempotency_key:string};
 async function parsed<S extends z.ZodType>(schema:S,path:string,method='GET',body?:unknown):Promise<z.output<S>>{return schema.parse(await authApi.requestBusiness(path,method,body))}
 const rewardSchema=z.object({id:z.string(),name:z.string(),description:z.string(),points:z.number(),active:z.boolean(),quantity:z.number(),per_customer:z.number(),valid_from:z.string(),valid_until:z.string(),used:z.number()});
+export const offerPricingSchema=z.object({
+ percent:z.number().int().min(1).max(100),priority:z.number().int().min(0).max(10000),
+ starts_at:z.string(),ends_at:z.string(),room_id:z.string().nullable().optional(),
+});
+export type OfferPricing=z.infer<typeof offerPricingSchema>;
+type CatalogueDraft={name:string;description:string;active:boolean;pricing?:OfferPricing};
 const catalogueRecord=z.object({id:z.string(),draft:metadata,published:metadata});
 export const businessApi={
  paymentInstructions:()=>parsed(z.object({bank_label:z.string(),instructions:z.string(),account_reference:z.string(),currency:z.string(),simulated_only:z.boolean()}),'/payment-instructions'),
@@ -31,7 +37,7 @@ export const businessApi={
  catalogue:(kind:string,offset=0,q="")=>parsed(z.object({coverage:z.enum(['REPRESENTATIVE','CONNECTED']),operational_engine_connected:z.boolean(),records:z.array(catalogueRecord)}),'/admin/catalogues/'+encodeURIComponent(kind)+'?'+new URLSearchParams({limit:'20',offset:String(offset),...(q?{q}:{})})),
  publishedCatalogue:(kind:'content'|'offers',offset:number)=>parsed(z.array(z.object({id:z.string(),name:z.string(),description:z.string()})),'/catalogues/'+kind+'/published?'+new URLSearchParams({limit:'20',offset:String(offset)})),
  createCatalogue:(kind:string,body:unknown)=>parsed(catalogueRecord,'/admin/catalogues/'+encodeURIComponent(kind),'POST',body),
- updatePublicCatalogueDraft:(kind:string,id:string,body:{name:string;description:string;active:boolean})=>parsed(catalogueRecord,'/admin/catalogues/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id),'POST',body),
+ updatePublicCatalogueDraft:(kind:string,id:string,body:CatalogueDraft)=>parsed(catalogueRecord,'/admin/catalogues/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id),'POST',body),
  publishCatalogue:(kind:string,id:string)=>authApi.requestBusiness('/admin/catalogues/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id)+'/publish','POST'),
  journal:(offset=0)=>parsed(z.array(z.object({id:z.string(),kind:z.string(),booking_id:z.string().nullable(),amount_minor:z.number(),created_at:z.string(),data:metadata})),'/admin/journal?limit=20&offset='+offset),
  postJournal:(body:unknown)=>authApi.requestBusiness('/admin/journal','POST',body),

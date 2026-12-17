@@ -176,3 +176,6 @@ Admin `/admin/nic-verifications` owns structured rules and independent decisions
 separate programme, membership benefits and redeemable catalogue using one points ledger.
 Legacy booking flags are not upgraded into account approval. Existing paid records and
 loyalty history remain; no reset is needed. See [BF-001 report](docs/bugfixes/BF001_FINAL_REPORT.md).
+
+
+Opt-in backend authentication pilot: see [setup and validation](docs/AUTH_FRONTEND_INTEGRATION.md). Demo mode remains the default.

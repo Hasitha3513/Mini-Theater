@@ -131,3 +131,8 @@ Final prototype: docs/FINAL_DELIVERY_REPORT.md, docs/FINAL_TRACEABILITY.md, docs
   refunds reverse eligible new points cumulatively under existing approved rules.
 - Current handoff: docs/bugfixes/BF001_IDENTITY.md, BF001_LOYALTY.md and
   BF001_FINAL_REPORT.md. Test-only approved personas must never enter production seed.
+
+## Owner-authorized backend authentication pilot
+- Latest owner approval permits connecting the existing frontend to the FastAPI/GCP Identity Platform backend. Preserve default demo mode and isolate live identities from canonical fictional business records.
+- Current integration scope/evidence: docs/AUTH_FRONTEND_INTEGRATION.md. Require HTTPS, server-owned roles, CSRF and in-memory provider credentials. No cloud target was supplied; do not invent deployment values or claim real-provider acceptance.
+- Latest owner request authorizes committing and pushing the frontend authentication integration to Mini-Theater on a separate branch. Preserve unrelated local changes.

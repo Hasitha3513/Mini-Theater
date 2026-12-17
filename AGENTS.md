@@ -136,3 +136,8 @@ Final prototype: docs/FINAL_DELIVERY_REPORT.md, docs/FINAL_TRACEABILITY.md, docs
 - Latest owner approval permits connecting the existing frontend to the FastAPI/GCP Identity Platform backend. Preserve default demo mode and isolate live identities from canonical fictional business records.
 - Current integration scope/evidence: docs/AUTH_FRONTEND_INTEGRATION.md. Require HTTPS, server-owned roles, CSRF and in-memory provider credentials. No cloud target was supplied; do not invent deployment values or claim real-provider acceptance.
 - Latest owner request authorizes committing and pushing the frontend authentication integration to Mini-Theater on a separate branch. Preserve unrelated local changes.
+
+## BACKEND-INTEGRATION-001 current increment
+- Owner authorises frontend/backend task-only feature-branch commits and non-force pushes; preserve main and unrelated UI changes.
+- Live business scope/limits: docs/BACKEND_INTEGRATION_REPORT.md and BACKEND_MODULE_INVENTORY.md. Never silently fall back to mock success or map demo personas to provider identities.
+- Keep one SQL booking/event source, accepted quote fingerprints, immutable paid snapshots and timestamp countdowns. No production financial/NIC processing. Missing cloud/scanner settings fail closed.

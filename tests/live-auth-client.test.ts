@@ -30,3 +30,26 @@ describe('Cookie authentication API consumer',()=>{
  it('reports network failure without exposing transport secrets',async()=>{const fetcher=vi.fn<typeof fetch>().mockRejectedValue(new Error('private endpoint credentials'));await expect(createAuthClient(fetcher).me()).rejects.toMatchObject({status:0,code:'network_error'});expect(authMessage(new AuthError(0,'network_error'))).not.toContain('credentials')});
  it('uses the exact invitation API contracts without putting secrets in URLs',async()=>{const urls:string[]=[];const bodies:unknown[]=[];const fetcher:typeof fetch=async(input,init)=>{const url=String(input);urls.push(url);if(init?.body)bodies.push(JSON.parse(String(init.body)));if(url.endsWith('/csrf'))return json({csrf_token:'synthetic-csrf'});if(url.endsWith('/accept'))return json({status:'accepted',role:'payment_reviewer',next:'reauthenticate'});if(url.includes('?limit='))return json([invitation]);if(url.endsWith('/cancel'))return json({...invitation,status:'CANCELLED'});return json({...invitation,invitation_token:'synthetic-invite',acceptance_url:'https://app.example.test/staff/accept-invitation#token=synthetic-invite'})};const client=createAuthClient(fetcher);await client.createInvitation({email:'staff@example.test',role:'payment_reviewer',expires_in_hours:24});expect(await client.listInvitations(50)).toEqual([invitation]);await client.cancelInvitation('invite-1');expect(await client.acceptInvitation('synthetic-invite','synthetic-id-token')).toMatchObject({next:'reauthenticate'});expect(urls.some(url=>url.includes('synthetic-invite')||url.includes('synthetic-id-token'))).toBe(false);expect(bodies.at(-1)).toEqual({invitation_token:'synthetic-invite',id_token:'synthetic-id-token'})});
 });
+
+describe('Shared live business transport',()=>{
+ it('uses the business API base with the same cookie/CSRF boundary',async()=>{
+  const calls:{url:string;init?:RequestInit}[]=[];
+  const fetcher:typeof fetch=async(input,init)=>{const url=String(input);calls.push({url,init});return json(url.endsWith('/csrf')?{csrf_token:'synthetic-csrf'}:{ok:true})};
+  const client=createAuthClient(fetcher,'https://api.example.test/api/auth/v1');
+  await client.requestBusiness('/bookings','POST',{room_id:'synthetic'});
+  expect(calls.map(c=>c.url)).toEqual(['https://api.example.test/api/auth/v1/csrf','https://api.example.test/api/business/v1/bookings']);
+  expect(calls[1].init?.credentials).toBe('include');
+  expect(new Headers(calls[1].init?.headers).get('X-CSRF-Token')).toBe('synthetic-csrf');
+  expect(new Headers(calls[1].init?.headers).has('X-Demo-Persona')).toBe(false);
+ });
+ it('rejects arbitrary destinations and obtains invoices through the authenticated transport',async()=>{
+  const fetcher=vi.fn<typeof fetch>().mockResolvedValue(new Response('%PDF-synthetic',{headers:{'Content-Type':'application/pdf'}}));
+  const client=createAuthClient(fetcher);
+  for(const path of ['https://evil.test','//evil.test','/../me','/uploads/%2fprivate'])await expect(client.requestBusiness(path)).rejects.toThrow();
+  expect(fetcher).not.toHaveBeenCalled();
+  const pdf=await client.businessBlob('/bookings/synthetic-booking/invoice');
+  expect(await pdf.text()).toBe('%PDF-synthetic');
+  expect(String(fetcher.mock.calls[0][0])).toBe('/api/business/v1/bookings/synthetic-booking/invoice');
+  expect(fetcher.mock.calls[0][1]?.credentials).toBe('include');
+ });
+});

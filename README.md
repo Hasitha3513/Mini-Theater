@@ -179,3 +179,5 @@ loyalty history remain; no reset is needed. See [BF-001 report](docs/bugfixes/BF
 
 
 Opt-in backend authentication pilot: see [setup and validation](docs/AUTH_FRONTEND_INTEGRATION.md). Demo mode remains the default.
+
+Current live business integration scope and limitations: [integration report](docs/BACKEND_INTEGRATION_REPORT.md) and [39-module inventory](docs/BACKEND_MODULE_INVENTORY.md). Demo remains the default; cloud acceptance is not complete.

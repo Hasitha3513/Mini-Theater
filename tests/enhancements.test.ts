@@ -56,7 +56,9 @@ describe('Enhancement correction and visibility safeguards',()=>{
   expect((await req('/bookings/demo-confirmed')).data.internalNotes[0].text).toBe('Synthetic staff-only note');
   expect((await command('booking',{},'demo-confirmed','complete')).status).toBe(409);
   const invoice=(await req('/invoices/demo-confirmed')).data;expect((await command('booking',{amountMinor:10000},'demo-confirmed','proposeAdjustment')).status).toBe(200);expect((await req('/invoices/demo-confirmed')).data).toEqual(invoice);
-  for(let i=0;i<26;i++)await req('/demo/advance-clock','POST',{minutes:60});
+  const workspace=(await req('/enhancements/workspace')).data,confirmed=workspace.bookings.find((b:{id:string;endAt:string})=>b.id==='demo-confirmed');
+  const hoursUntilEnded=Math.ceil((Date.parse(confirmed.endAt)-workspace.now)/3600000)+1;
+  for(let i=0;i<hoursUntilEnded;i++)await req('/demo/advance-clock','POST',{minutes:60});
   expect((await command('booking',{},'demo-confirmed','complete')).status).toBe(200);
   expect((await req('/invoices/demo-confirmed')).data).toEqual(invoice);
   expect((await req('/finance')).data.bookingMinor).toBe(1860000);expect((await req('/dashboard')).data.approvedIncomeMinor).toBe(1860000);

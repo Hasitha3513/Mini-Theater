@@ -19,9 +19,9 @@ export function authMessage(error:unknown):string{
 }
 export function createAuthClient(fetcher:typeof fetch=fetch,base?:string){
  let csrfToken='',csrfUntil=0,csrfRequest:Promise<string>|null=null;
- async function request(path:string,method='GET',body?:unknown,csrf?:string):Promise<unknown>{
+ async function request(path:string,method='GET',body?:unknown,csrf?:string,business=false,blob=false):Promise<unknown>{
   let response:Response;
-  try{response=await fetcher((base??apiBase())+path,{method,credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000)})}catch{throw new AuthError(0,'network_error')}
+  try{response=await fetcher((business?(base??apiBase()).replace(/\/auth\/v1$/,'/business/v1'):(base??apiBase()))+path,{method,credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000)})}catch{throw new AuthError(0,'network_error')}
   if(!response.ok){
    const data:unknown=await response.json().catch(()=>null);
    const code=typeof data==='object'&&data!==null&&'code' in data&&typeof data.code==='string'?data.code:'request_failed';
@@ -29,7 +29,7 @@ export function createAuthClient(fetcher:typeof fetch=fetch,base?:string){
    if(response.status===401&&path!=='/me'&&typeof window!=='undefined')window.dispatchEvent(new Event('theater-auth-expired'));
    throw new AuthError(response.status,code);
   }
-  return response.json();
+  return blob?response.blob():response.json();
  }
  async function csrf():Promise<string>{
   if(csrfToken&&Date.now()<csrfUntil)return csrfToken;
@@ -38,6 +38,15 @@ export function createAuthClient(fetcher:typeof fetch=fetch,base?:string){
  }
  async function mutate(path:string,method:string,body?:unknown){return request(path,method,body,await csrf())}
  return {
+  requestBusiness:async(path:string,method='GET',body?:unknown):Promise<unknown>=>{
+   if(!/^\/[a-zA-Z0-9_/?=&-]*$/.test(path)||path.includes('..')||path.startsWith('//'))throw new AuthError(0,'invalid_request');
+   return request(path,method,body,method==='GET'?undefined:await csrf(),true);
+  },
+  businessBlob:async(path:string):Promise<Blob>=>{
+   if(!/^\/bookings\/[a-zA-Z0-9-]+\/invoice$/.test(path))throw new AuthError(0,'invalid_request');
+   const value=await request(path,'GET',undefined,undefined,true,true);
+   if(!(value instanceof Blob))throw new AuthError(0,'invalid_response');return value;
+  },
   me:async()=>principalSchema.parse(await request('/me')),
   exchange:async(idToken:string)=>principalSchema.parse(await mutate('/session','POST',{id_token:idToken})),
   logout:async()=>{await mutate('/session','DELETE')},

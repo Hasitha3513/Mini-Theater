@@ -42,3 +42,6 @@ Screening uploads to GCS remain a separate backend integration; no new public up
 ## Commit-isolated validation
 
 The exact staged snapshot was extracted and checked separately from unrelated local changes before delivery. Type-check and production build pass. The suite reports 161 passed / 1 failed: the pre-existing ended-session test in tests/enhancements.test.ts assumes a fixed 26-hour clock advance and receives409 instead of200. The working tree already contains a dynamic end-time fixture correction, but that unrelated change is deliberately excluded from this authentication commit. The complete local working-tree suite previously passed162/162. All23 new authentication tests pass in the isolated snapshot. No claim of a fully passing committed suite is made.
+
+
+Later business integration: see BACKEND_INTEGRATION_REPORT.md for current scope and validation. The authentication-only and commit-isolated results above are historical checkpoints.

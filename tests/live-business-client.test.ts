@@ -24,6 +24,11 @@ describe('Live business API boundary',()=>{
   await businessApi.catalogue('offers',20,'Summer offer');
   expect(request).toHaveBeenLastCalledWith('/admin/catalogues/offers?limit=20&offset=20&q=Summer+offer','GET',undefined);
  });
+ it('reads the published catalogue independently from draft records',async()=>{
+  request.mockResolvedValueOnce([{id:'offer',name:'Published offer',description:'Plain text',active:true}]);
+  expect(await businessApi.publishedCatalogue('offers',20)).toEqual([{id:'offer',name:'Published offer',description:'Plain text'}]);
+  expect(request).toHaveBeenLastCalledWith('/catalogues/offers/published?limit=20&offset=20','GET',undefined);
+ });
  it('parses canonical profile and rejects malformed authority/booking responses',async()=>{
   request.mockResolvedValueOnce(profile);
   expect((await businessApi.profile()).booking_eligible).toBe(false);

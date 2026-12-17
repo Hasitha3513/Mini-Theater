@@ -21,11 +21,14 @@ export type BookingRequest={room_id:string;start_at:string;duration_minutes:numb
 async function parsed<S extends z.ZodType>(schema:S,path:string,method='GET',body?:unknown):Promise<z.output<S>>{return schema.parse(await authApi.requestBusiness(path,method,body))}
 const rewardSchema=z.object({id:z.string(),name:z.string(),description:z.string(),points:z.number(),active:z.boolean(),quantity:z.number(),per_customer:z.number(),valid_from:z.string(),valid_until:z.string(),used:z.number()});
 export const offerPricingSchema=z.object({
- percent:z.number().int().min(1).max(100),priority:z.number().int().min(0).max(10000),
+ percent:z.number().int().min(1).max(100).optional(),fixed_minor:z.number().int().min(1).max(100000000).optional(),priority:z.number().int().min(0).max(10000),
  starts_at:z.string(),ends_at:z.string(),room_id:z.string().nullable().optional(),
+ tier:z.enum(['bronze','silver','gold','platinum']).optional(),
+ max_uses:z.number().int().min(1).max(1000000).optional(),
+ recurring:z.object({weekdays:z.array(z.number().int()),start_minute:z.number().int(),end_minute:z.number().int()}).optional(),
 });
 export type OfferPricing=z.infer<typeof offerPricingSchema>;
-type CatalogueDraft={name:string;description:string;active:boolean;pricing?:OfferPricing};
+type CatalogueDraft={name:string;description:string;active:boolean;pricing?:OfferPricing;image_asset?:string};
 const catalogueRecord=z.object({id:z.string(),draft:metadata,published:metadata});
 export const businessApi={
  paymentInstructions:()=>parsed(z.object({bank_label:z.string(),instructions:z.string(),account_reference:z.string(),currency:z.string(),simulated_only:z.boolean()}),'/payment-instructions'),
@@ -35,7 +38,7 @@ export const businessApi={
  referrals:()=>parsed(z.object({my_referral_account_id:z.string(),referrer_account_id:z.string().nullable(),direct_referrals:z.array(z.object({account_id:z.string(),qualified:z.boolean()})),indirect_rewards_enabled:z.boolean()}),'/referrals'),
  linkReferral:(referrer_account_id:string)=>authApi.requestBusiness('/referrals','POST',{referrer_account_id}),
  catalogue:(kind:string,offset=0,q="")=>parsed(z.object({coverage:z.enum(['REPRESENTATIVE','CONNECTED']),operational_engine_connected:z.boolean(),records:z.array(catalogueRecord)}),'/admin/catalogues/'+encodeURIComponent(kind)+'?'+new URLSearchParams({limit:'20',offset:String(offset),...(q?{q}:{})})),
- publishedCatalogue:(kind:'content'|'offers',offset:number)=>parsed(z.array(z.object({id:z.string(),name:z.string(),description:z.string()})),'/catalogues/'+kind+'/published?'+new URLSearchParams({limit:'20',offset:String(offset)})),
+ publishedCatalogue:(kind:'content'|'offers',offset:number)=>parsed(z.array(z.object({id:z.string(),name:z.string(),description:z.string(),image_asset:z.string().regex(/^\/images\/room-[1-6]\.webp$/).optional()})),'/catalogues/'+kind+'/published?'+new URLSearchParams({limit:'20',offset:String(offset)})),
  createCatalogue:(kind:string,body:unknown)=>parsed(catalogueRecord,'/admin/catalogues/'+encodeURIComponent(kind),'POST',body),
  updatePublicCatalogueDraft:(kind:string,id:string,body:CatalogueDraft)=>parsed(catalogueRecord,'/admin/catalogues/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id),'POST',body),
  publishCatalogue:(kind:string,id:string)=>authApi.requestBusiness('/admin/catalogues/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id)+'/publish','POST'),
@@ -48,6 +51,9 @@ export const businessApi={
  reviewIdentity:(id:string,status:string,reason:string)=>parsed(profileSchema,'/admin/identity/'+encodeURIComponent(id),'POST',{status,reason}),
  rooms:()=>parsed(z.array(roomSchema),'/rooms'),
  createRoom:(body:unknown)=>parsed(roomSchema,'/admin/rooms','POST',body),
+ offerSlots:(body:BookingRequest)=>parsed(z.array(z.object({
+  start_at:z.string(),offer:z.object({id:z.string(),name:z.string()}),
+ })),'/availability/offer-slots','POST',body),
  availability:(body:BookingRequest)=>parsed(z.object({available:z.boolean(),quote:quoteSchema,server_now:z.string()}),'/availability','POST',body),
  reserve:(body:BookingRequest)=>parsed(bookingSchema,'/bookings','POST',body),
  bookings:(admin=false,offset=0)=>parsed(z.array(bookingSchema),(admin?'/admin':'')+'/bookings?limit=20&offset='+offset),

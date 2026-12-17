@@ -29,6 +29,13 @@ describe('Live business API boundary',()=>{
   expect(await businessApi.publishedCatalogue('offers',20)).toEqual([{id:'offer',name:'Published offer',description:'Plain text'}]);
   expect(request).toHaveBeenLastCalledWith('/catalogues/offers/published?limit=20&offset=20','GET',undefined);
  });
+ it('reads offer labels for the user’s selected session conditions',async()=>{
+  const selection={room_id:'room',start_at:'2026-12-17T07:30:00Z',duration_minutes:60,guests:2,services:[],discount_code:'',idempotency_key:'offer-test'};
+  const slots=[{start_at:selection.start_at,offer:{id:'gold',name:'Gold offer'}}];
+  request.mockResolvedValueOnce(slots);
+  expect(await businessApi.offerSlots(selection)).toEqual(slots);
+  expect(request).toHaveBeenLastCalledWith('/availability/offer-slots','POST',selection);
+ });
  it('parses canonical profile and rejects malformed authority/booking responses',async()=>{
   request.mockResolvedValueOnce(profile);
   expect((await businessApi.profile()).booking_eligible).toBe(false);

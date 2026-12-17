@@ -36,6 +36,15 @@ describe('Live business API boundary',()=>{
   expect(await businessApi.offerSlots(selection)).toEqual(slots);
   expect(request).toHaveBeenLastCalledWith('/availability/offer-slots','POST',selection);
  });
+ it('uses a staff-only preview and an explicit expected room category',async()=>{
+  const selection={room_id:'room',start_at:'2026-12-17T07:30:00Z',duration_minutes:60,guests:2,services:[],discount_code:'SAVE',idempotency_key:'staff-quote'};
+  request.mockResolvedValueOnce({available:true,quote,server_now:booking.server_now});
+  await businessApi.staffQuotePreview(selection,'fixture-customer');
+  expect(request).toHaveBeenLastCalledWith('/admin/quote-preview','POST',{selection,customer_id:'fixture-customer'});
+  request.mockResolvedValueOnce({id:'room',category_id:'category'});
+  await businessApi.assignRoomCategory('room','category',null);
+  expect(request).toHaveBeenLastCalledWith('/admin/room-category-assignments/room','POST',{category_id:'category',expected_category_id:null});
+ });
  it('parses canonical profile and rejects malformed authority/booking responses',async()=>{
   request.mockResolvedValueOnce(profile);
   expect((await businessApi.profile()).booking_eligible).toBe(false);

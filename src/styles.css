@@ -368,3 +368,9 @@ html{scroll-padding-top:100px}main{scroll-margin-top:90px}main h1{scroll-margin-
   object-fit: cover;
   border-radius: var(--radius);
 }
+
+.live-business .lb-commercial-audit {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

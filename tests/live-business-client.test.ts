@@ -45,6 +45,12 @@ describe('Live business API boundary',()=>{
   await businessApi.assignRoomCategory('room','category',null);
   expect(request).toHaveBeenLastCalledWith('/admin/room-category-assignments/room','POST',{category_id:'category',expected_category_id:null});
  });
+ it('keeps room revision checks in bulk duration and commercial changes',async()=>{
+  const change={rooms:[{id:'room-a',revision:'a'.repeat(64)}],duration_template_id:'template'};
+  request.mockResolvedValueOnce([]);
+  await businessApi.applyCommercialChange(change);
+  expect(request).toHaveBeenLastCalledWith('/admin/commercial-rooms/bulk','POST',change);
+ });
  it('parses canonical profile and rejects malformed authority/booking responses',async()=>{
   request.mockResolvedValueOnce(profile);
   expect((await businessApi.profile()).booking_eligible).toBe(false);

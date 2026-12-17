@@ -4,7 +4,7 @@ import {ArrowRight,CalendarDays,CheckCircle2,Clock3,FileCheck2,RefreshCw,ShieldC
 import {Button,Card,Badge,Input} from '../../components/ui/primitives';
 import {modules} from '../../domain/modules';
 import {useLiveAuth} from '../live-auth/context';
-import {businessApi,offerPricingSchema,type OfferPricing,businessMessage,type Booking,type BookingRequest,type Profile,type Quote,type Room,type Upload} from './client';
+import {businessApi,type RateBand,type ConditionalFee,type DurationTemplate,offerPricingSchema,type OfferPricing,businessMessage,type Booking,type BookingRequest,type Profile,type Quote,type Room,type Upload} from './client';
 
 const RefreshContext=createContext({version:0,refresh:()=>{}});
 const amount=(minor:number)=>new Intl.NumberFormat('en-LK',{style:'currency',currency:'LKR'}).format(minor/100);
@@ -46,7 +46,9 @@ function BusinessRoute({admin}:{admin:boolean}){
  if(['bookings','payments','invoices','payment-verification','booking-calendar','transactions'].includes(path))return <BookingsPage admin={admin} view={path}/>;
  if(path==='nic-verifications')return <IdentityReviewPage/>;
  if(path==='refunds')return <RefundsPage admin={admin}/>;
- if(admin&&path==='pricing')return <StaffPricingPage/>;
+ if(admin&&path==='pricing')return <><StaffPricingPage/><CommercialConfiguration key="rates" mode="rates"/></>;
+ if(admin&&path==='time-slots')return <CommercialConfiguration key="duration" mode="duration"/>;
+ if(admin&&path==='fees')return <CommercialConfiguration key="fees" mode="fees"/>;
  if(admin&&path==='settings')return <SettingsPage/>;
  if(admin&&['dashboard','overview','finance','income','reports'].includes(path))return <DashboardPage/>;
  if(path==='rewards'||path==='loyalty')return <RewardsPage admin={admin}/>;
@@ -79,6 +81,135 @@ function UploadsPage(){
 }
 function UploadCard({upload}:{upload:Upload}){const task=useTask(),[download,setDownload]=useState('');return <Card className="lb-card"><div className="lb-row"><strong>{upload.purpose.replaceAll('_',' ')}</strong><Status value={upload.status}/></div><small className="lb-id">{upload.id}</small><p>{upload.content_type} · {Math.ceil(upload.size/1024)} KB</p><div className="lb-actions">{upload.status==='INITIATED'&&<Button size="sm" disabled={task.busy} onClick={()=>void task.run(async()=>{await businessApi.completeUpload(upload.id)})}>Check completion</Button>}{['INITIATED','QUARANTINED'].includes(upload.status)&&<Button size="sm" variant="secondary" disabled={task.busy} onClick={()=>void task.run(async()=>{await businessApi.cancelUpload(upload.id)})}>Cancel upload</Button>}{upload.status==='READY'&&<Button size="sm" variant="secondary" disabled={task.busy} onClick={()=>void task.run(async()=>{const result=await businessApi.downloadUpload(upload.id);if(new URL(result.download_url).protocol!=='https:')throw new Error('Invalid private download');setDownload(result.download_url)},'Private download link prepared; it expires shortly.')}>Prepare private download</Button>}{download&&<a className="text-link" href={download} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Download cleared document</a>}</div><TaskFeedback task={task}/></Card>}
 function RoomsPage({admin}:{admin:boolean}){const state=useLoad('rooms',businessApi.rooms);return <Page title={admin?'Cinema rooms':'Find your screening room'} description={admin?'Configure real backend records with synthetic descriptions and approved provisional limits.':'Availability and prices come from the server. A quote does not reserve your slot.'}>{!admin&&<PublishedCatalogueSection kind="offers"/>}<LoadingError state={state}/>{admin&&<RoomCreator/>}{state.data?.length===0&&<Empty>No rooms are configured. An administrator must create a room before booking.</Empty>}<div className="lb-grid">{state.data?.map(room=><Card className="lb-card" key={room.id}><div className="lb-row"><h2>{room.name}</h2><Badge>{room.capacity} guests</Badge></div><p>{room.description}</p><strong>{amount(room.hourly_minor)} / hour</strong><p>{room.min_minutes}–{room.max_minutes} minutes · {room.timezone}</p>{admin?<p className="lb-muted">Room ID: <span className="lb-id">{room.id}</span>. Existing accepted quotes retain their original configuration.</p>:<ReserveForm room={room}/>}</Card>)}</div></Page>}
+function CommercialConfiguration({mode}:{mode:'rates'|'duration'|'fees'}){
+ const allowed=useLiveAuth().principal?.roles.includes('super_admin')??false;
+ const [offset,setOffset]=useState(0),[templateOffset,setTemplateOffset]=useState(0);
+ const [targets,setTargets]=useState<string[]>([]),[templateId,setTemplateId]=useState('');
+ const [editingTemplate,setEditingTemplate]=useState<DurationTemplate|null>(null);
+ const [editingRule,setEditingRule]=useState<RateBand|ConditionalFee|null>(null),[ruleFormVersion,setRuleFormVersion]=useState(0);
+ const rooms=useLoad('commercial-rooms-'+offset,()=>allowed?businessApi.commercialRooms(offset):Promise.resolve([]));
+ const templates=useLoad('duration-templates-'+templateOffset,()=>allowed&&mode==='duration'?businessApi.durationTemplates(templateOffset):Promise.resolve([]));
+ const task=useTask();
+ const selected=(rooms.data??[]).filter(room=>targets.includes(room.id)).map(({id,revision})=>({id,revision}));
+ const submitRule=(rule:RateBand|ConditionalFee)=>void task.run(async()=>{
+  await businessApi.applyCommercialChange({rooms:selected,...('priority' in rule?{rate:rule}:{fee:rule})});
+  setEditingRule(null);setRuleFormVersion(version=>version+1);
+ },'Rule saved for the selected rooms.');
+ return <Page title={mode==='rates'?'Bulk pricing rules':mode==='fees'?'Conditional fees':'Duration templates'} description="Apply changes to selected rooms. Existing accepted bookings keep their saved prices and durations.">
+ {!allowed?<Notice>Super Admin access is required.</Notice>:<>
+  <LoadingError state={rooms}/><LoadingError state={templates}/><TaskFeedback task={task}/>
+  {mode==='duration'&&<>
+   <Card className="lb-card"><h2>{editingTemplate?'Edit duration template':'Create duration template'}</h2>
+    <form className="lb-form lb-form-two" key={editingTemplate?.id??'new'} onSubmit={event=>{
+     event.preventDefault();
+     const form=event.currentTarget,data=new FormData(form);
+     void task.run(async()=>{
+      await businessApi.saveDurationTemplate({name:String(data.get('name')).trim(),min_minutes:Number(data.get('min')),
+       max_minutes:Number(data.get('max')),step_minutes:Number(data.get('step')),active:data.has('active')},editingTemplate?.id);
+      if(!editingTemplate)form.reset();
+      setEditingTemplate(null);
+     },'Duration template saved.');
+    }}>
+     <Field label="Template name"><Input name="name" required maxLength={80} defaultValue={editingTemplate?.name}/></Field>
+     <Field label="Minimum duration (minutes)"><Input name="min" type="number" min={30} max={1440} required defaultValue={editingTemplate?.min_minutes??60}/></Field>
+     <Field label="Maximum duration (minutes)"><Input name="max" type="number" min={30} max={1440} required defaultValue={editingTemplate?.max_minutes??240}/></Field>
+     <Field label="Start increment (minutes)"><Input name="step" type="number" min={5} max={120} required defaultValue={editingTemplate?.step_minutes??30}/></Field>
+     <label className="lb-checkbox"><input name="active" type="checkbox" defaultChecked={editingTemplate?.active??true}/>Active template</label>
+     <Button disabled={task.busy}>Save duration template</Button>
+     {editingTemplate&&<Button type="button" variant="secondary" onClick={()=>setEditingTemplate(null)}>Cancel template edit</Button>}
+    </form>
+   </Card>
+   <div className="lb-grid">{templates.data?.map(template=><Card key={template.id} className="lb-card">
+    <h2>{template.name}</h2><Badge>{template.active?'Active':'Inactive'}</Badge>
+    <p>{template.min_minutes}–{template.max_minutes} min · {template.step_minutes} min start increment</p>
+    <Button type="button" variant="secondary" onClick={()=>setEditingTemplate(template)}>Edit duration template</Button>
+   </Card>)}</div>
+   <Pager offset={templateOffset} setOffset={value=>{setTemplateOffset(value);setTemplateId('')}} count={templates.data?.length??0}/>
+  </>}
+  <fieldset><legend>Select target rooms</legend><div className="lb-grid">
+   {rooms.data?.map(room=><Card key={room.id} className="lb-card">
+    <label className="lb-checkbox"><input type="checkbox" checked={targets.includes(room.id)} onChange={event=>setTargets(previous=>event.target.checked?[...previous,room.id]:previous.filter(id=>id!==room.id))}/>{room.name}</label>
+    {mode==='duration'&&<p>{room.min_minutes}–{room.max_minutes} min · {room.step_minutes} min start increment</p>}
+    {mode==='rates'&&room.rate_bands.map(rule=><div className="lb-actions" key={rule.id}><span>{rule.name} · {rule.active?'Active':'Inactive'}</span><Button size="sm" type="button" variant="secondary" onClick={()=>{setTargets([room.id]);setEditingRule(rule)}}>Edit rate</Button></div>)}
+    {mode==='fees'&&room.conditional_fees.map(rule=><div className="lb-actions" key={rule.id}><span>{rule.name} · {rule.active?'Active':'Inactive'}</span><Button size="sm" type="button" variant="secondary" onClick={()=>{setTargets([room.id]);setEditingRule(rule)}}>Edit fee</Button></div>)}
+    <CommercialHistory id={room.id}/>
+   </Card>)}
+  </div></fieldset>
+  <Pager offset={offset} setOffset={value=>{setOffset(value);setTargets([]);setEditingRule(null)}} count={rooms.data?.length??0}/>
+  {mode==='duration'?<div className="lb-form lb-form-two">
+   <Field label="Template to apply"><Select value={templateId} onChange={setTemplateId}><option value="">Select active template</option>{templates.data?.filter(item=>item.active).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</Select></Field>
+   <Button disabled={!selected.length||!templateId||task.busy||rooms.loading} onClick={()=>void task.run(async()=>{
+    await businessApi.applyCommercialChange({rooms:selected,duration_template_id:templateId});
+   },'Duration template applied to selected rooms.')}>Apply duration template</Button>
+  </div>:<>
+   <CommercialRuleForm key={JSON.stringify([editingRule,ruleFormVersion])} mode={mode} rule={editingRule} disabled={!selected.length||task.busy||rooms.loading} onSave={submitRule} onCancel={()=>setEditingRule(null)}/>
+   {mode==='rates'&&<form className="lb-form" onSubmit={event=>{
+    event.preventDefault();
+    const value=String(new FormData(event.currentTarget).get('holidays')??'');
+    void task.run(async()=>{await businessApi.applyCommercialChange({rooms:selected,holiday_dates:value.split(',').map(date=>date.trim()).filter(Boolean)})},'Holiday dates saved for selected rooms.');
+   }}>
+    <Field label="Replace holiday dates (YYYY-MM-DD, comma separated)"><Input name="holidays" placeholder="Empty clears holiday dates"/></Field>
+    <Button disabled={!selected.length||task.busy||rooms.loading}>Save holiday dates</Button>
+   </form>}
+  </>}
+ </>}
+ </Page>;
+}
+function CommercialRuleForm({mode,rule,disabled,onSave,onCancel}:{mode:'rates'|'fees';rule:RateBand|ConditionalFee|null;disabled:boolean;onSave:(rule:RateBand|ConditionalFee)=>void;onCancel:()=>void}){
+ const rate=rule&&'priority' in rule?rule:null,fee=rule&&'minimum_guests' in rule?rule:null;
+ const [id]=useState(()=>rule?.id??crypto.randomUUID());
+ const venueInput=(value:string)=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Colombo',dateStyle:'short',timeStyle:'medium'}).format(new Date(value)).replace(' ','T');
+ return <Card className="lb-card"><h2>{rule?'Edit rule':mode==='rates'?'Add pricing rule':'Add fee rule'}</h2>
+  <form className="lb-form lb-form-two" onSubmit={event=>{
+   event.preventDefault();
+   const data=new FormData(event.currentTarget);
+   const calendar=data.get('calendar'),method=data.get('mode');
+   const condition={
+    id,name:String(data.get('name')).trim(),active:data.has('active'),
+    starts_at:new Date(String(data.get('from'))+'+05:30').toISOString(),ends_at:new Date(String(data.get('through'))+'+05:30').toISOString(),
+    weekdays:data.getAll('weekday').map(Number),calendar:calendar==='holiday'?'holiday' as const:calendar==='regular'?'regular' as const:'all' as const,
+    start_minute:Number(data.get('start')),end_minute:Number(data.get('end')),
+    minimum_minutes:Number(data.get('min')),maximum_minutes:Number(data.get('max')),
+   };
+   if(mode==='rates')onSave({...condition,mode:method==='fixed'?'fixed':'hourly',amount_minor:Number(data.get('amount')),priority:Number(data.get('priority'))});
+   else onSave({...condition,mode:method==='percent'?'percent':'flat',value:Number(data.get('amount')),mandatory:data.has('mandatory'),minimum_guests:Number(data.get('guests'))});
+  }}>
+   <Field label="Rule name"><Input name="name" required maxLength={80} defaultValue={rule?.name}/></Field>
+   <Field label="Calculation"><select className="input" name="mode" defaultValue={rule?.mode??(mode==='rates'?'hourly':'flat')}>
+    {mode==='rates'?<><option value="hourly">Hourly</option><option value="fixed">Fixed per session</option></>:<><option value="flat">Flat</option><option value="percent">Percentage</option></>}
+   </select></Field>
+   <Field label={mode==='rates'?'Rate (LKR minor units)':'Fee (LKR minor units or percent)'}><Input name="amount" type="number" min={1} max={100000000} required defaultValue={rate?.amount_minor??fee?.value}/></Field>
+   {mode==='rates'?<Field label="Rate priority"><Input name="priority" type="number" min={0} max={10000} required defaultValue={rate?.priority??0}/></Field>:
+    <Field label="Minimum guests"><Input name="guests" type="number" min={1} max={500} required defaultValue={fee?.minimum_guests??1}/></Field>}
+   <Field label="Effective from (Asia/Colombo)"><Input name="from" type="datetime-local" step={1} required defaultValue={rule?venueInput(rule.starts_at):undefined}/></Field>
+   <Field label="Effective until (Asia/Colombo)"><Input name="through" type="datetime-local" step={1} required defaultValue={rule?venueInput(rule.ends_at):undefined}/></Field>
+   <Field label="Daily start minute"><Input name="start" type="number" min={0} max={1439} required defaultValue={rule?.start_minute??0}/></Field>
+   <Field label="Daily end minute"><Input name="end" type="number" min={1} max={1440} required defaultValue={rule?.end_minute??1440}/></Field>
+   <Field label="Minimum session duration (minutes)"><Input name="min" type="number" min={30} max={1440} required defaultValue={rule?.minimum_minutes??30}/></Field>
+   <Field label="Maximum session duration (minutes)"><Input name="max" type="number" min={30} max={1440} required defaultValue={rule?.maximum_minutes??1440}/></Field>
+   <Field label="Calendar days"><select className="input" name="calendar" defaultValue={rule?.calendar??'all'}><option value="all">All dates</option><option value="regular">Regular dates</option><option value="holiday">Configured holidays</option></select></Field>
+   <fieldset className="lb-span"><legend>Weekdays (leave blank for every day)</legend><div className="lb-actions">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((label,index)=><label className="lb-checkbox" key={label}><input name="weekday" type="checkbox" value={index} defaultChecked={rule?.weekdays.includes(index)}/>{label}</label>)}</div></fieldset>
+   <label className="lb-checkbox"><input name="active" type="checkbox" defaultChecked={rule?.active??true}/>Active rule</label>
+   {mode==='fees'&&<label className="lb-checkbox"><input name="mandatory" type="checkbox" defaultChecked={fee?.mandatory??true}/>Mandatory when eligible</label>}
+   <Button disabled={disabled}>Apply rule to selected rooms</Button>
+   {rule&&<Button type="button" variant="secondary" onClick={onCancel}>Cancel rule edit</Button>}
+  </form>
+ </Card>;
+}
+function CommercialHistory({id}:{id:string}){
+ const [open,setOpen]=useState(false),[offset,setOffset]=useState(0);
+ const history=useLoad(JSON.stringify(['commercial-history',id,offset,open]),()=>open?businessApi.commercialHistory(id,offset):Promise.resolve([]));
+ return <details onToggle={event=>setOpen(event.currentTarget.open)}><summary>Configuration history</summary>
+ {open&&<><LoadingError state={history}/>
+  {history.data?.length===0&&<p>No bulk changes recorded.</p>}
+  {history.data?.map(entry=><details key={entry.id}><summary>{new Date(entry.at).toLocaleString()}</summary>
+   <p>{Object.keys(entry.after).map(field=>field.replaceAll('_',' ')).join(', ')}</p>
+   <pre className="lb-commercial-audit">{JSON.stringify({before:entry.before,after:entry.after},null,2)}</pre>
+  </details>)}
+  <Pager offset={offset} setOffset={setOffset} count={history.data?.length??0}/>
+ </>}
+ </details>;
+}
 function StaffPricingPage(){
  const allowed=useLiveAuth().principal?.roles.includes('super_admin')??false;
  const {search}=useLocation();
@@ -97,10 +228,14 @@ function StaffPricingPage(){
 }
 function ReserveForm({room,staffPreview=false,promoCode=""}:{room:Room;staffPreview?:boolean;promoCode?:string}){
  const task=useTask(),navigate=useNavigate(),[start,setStart]=useState(''),[duration,setDuration]=useState(room.min_minutes),[guests,setGuests]=useState(1),[services,setServices]=useState<string[]>([]),[code,setCode]=useState(promoCode),[customerId,setCustomerId]=useState(''),[quote,setQuote]=useState<Quote|null>(null),[available,setAvailable]=useState(false),key=useRef(crypto.randomUUID());
+ const [feeIds,setFeeIds]=useState<string[]>([]);
  const [offerSlots,setOfferSlots]=useState<Awaited<ReturnType<typeof businessApi.offerSlots>>|null>(null);
- const request=():BookingRequest=>({room_id:room.id,start_at:new Date(start).toISOString(),duration_minutes:duration,guests,services,discount_code:code,quote_fingerprint:quote?.fingerprint,idempotency_key:key.current});
+ const request=():BookingRequest=>({room_id:room.id,start_at:new Date(start).toISOString(),duration_minutes:duration,guests,services,...(feeIds.length?{fee_ids:feeIds}:{}),discount_code:code,quote_fingerprint:quote?.fingerprint,idempotency_key:key.current});
  const dirty=()=>{setQuote(null);setAvailable(false);setOfferSlots(null);key.current=crypto.randomUUID()};
- return <form className="lb-form" onSubmit={event=>{event.preventDefault();void task.run(async()=>{const result=staffPreview?await businessApi.staffQuotePreview(request(),customerId.trim()):await businessApi.availability(request());setQuote(result.quote);setAvailable(result.available)},staffPreview?'Preview calculated.':'Availability checked. Reserve to hold this slot.')}}>{staffPreview&&<Field label="Customer account ID (optional)"><Input value={customerId} maxLength={36} onChange={event=>{setCustomerId(event.target.value);dirty()}}/></Field>}<Field label="Session start (your local timezone)"><Input type="datetime-local" required value={start} onChange={event=>{setStart(event.target.value);dirty()}}/></Field><div className="lb-form-two"><Field label="Duration (minutes)"><Input type="number" min={room.min_minutes} max={room.max_minutes} step={room.step_minutes} value={duration} onChange={event=>{setDuration(Number(event.target.value));dirty()}} required/></Field><Field label="Guests"><Input type="number" min={1} max={room.capacity} required value={guests} onChange={event=>{setGuests(Number(event.target.value));dirty()}}/></Field></div>{room.extras.map(extra=><label className="lb-checkbox" key={extra.id}><input type="checkbox" checked={extra.mandatory||services.includes(extra.id)} disabled={extra.mandatory} onChange={event=>{setServices(current=>event.target.checked?[...current,extra.id]:current.filter(id=>id!==extra.id));dirty()}}/>{extra.name} · {amount(extra.amount_minor)}{extra.per_hour?' / hour':''}{extra.mandatory?' · required':''}</label>)}<Field label="Discount code (optional)"><Input value={code} maxLength={30} onChange={event=>{setCode(event.target.value);dirty()}}/></Field>{!staffPreview&&<Button type="button" variant="secondary" disabled={!start||task.busy} onClick={event=>{
+ return <form className="lb-form" onSubmit={event=>{event.preventDefault();void task.run(async()=>{const result=staffPreview?await businessApi.staffQuotePreview(request(),customerId.trim()):await businessApi.availability(request());setQuote(result.quote);setAvailable(result.available)},staffPreview?'Preview calculated.':'Availability checked. Reserve to hold this slot.')}}>{staffPreview&&<Field label="Customer account ID (optional)"><Input value={customerId} maxLength={36} onChange={event=>{setCustomerId(event.target.value);dirty()}}/></Field>}<Field label="Session start (your local timezone)"><Input type="datetime-local" required value={start} onChange={event=>{setStart(event.target.value);dirty()}}/></Field><div className="lb-form-two"><Field label="Duration (minutes)"><Input type="number" min={room.min_minutes} max={room.max_minutes} step={room.step_minutes} value={duration} onChange={event=>{setDuration(Number(event.target.value));dirty()}} required/></Field><Field label="Guests"><Input type="number" min={1} max={room.capacity} required value={guests} onChange={event=>{setGuests(Number(event.target.value));dirty()}}/></Field></div>{room.extras.map(extra=><label className="lb-checkbox" key={extra.id}><input type="checkbox" checked={extra.mandatory||services.includes(extra.id)} disabled={extra.mandatory} onChange={event=>{setServices(current=>event.target.checked?[...current,extra.id]:current.filter(id=>id!==extra.id));dirty()}}/>{extra.name} · {amount(extra.amount_minor)}{extra.per_hour?' / hour':''}{extra.mandatory?' · required':''}</label>)}{room.optional_fees.map(fee=><label className="lb-checkbox" key={fee.id}>
+ <input type="checkbox" checked={feeIds.includes(fee.id)} onChange={event=>{setFeeIds(current=>event.target.checked?[...current,fee.id]:current.filter(id=>id!==fee.id));dirty()}}/>
+ {fee.name} · optional
+ </label>)}<Field label="Discount code (optional)"><Input value={code} maxLength={30} onChange={event=>{setCode(event.target.value);dirty()}}/></Field>{!staffPreview&&<Button type="button" variant="secondary" disabled={!start||task.busy} onClick={event=>{
   if(!event.currentTarget.form?.reportValidity())return;
   void task.run(async()=>{setOfferSlots(await businessApi.offerSlots(request()))},'');
  }}>Find upcoming offer slots</Button>}

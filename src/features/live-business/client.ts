@@ -4,7 +4,7 @@ import {authApi,AuthError,authMessage} from '../live-auth/client';
 const metadata=z.record(z.string(),z.unknown());
 export const profileSchema=z.object({account_id:z.string(),profile:metadata,identity_status:z.string(),identity_snapshot:metadata,identity_expires_at:z.string().nullable(),booking_eligible:z.boolean(),identity_validation:z.literal('simulated')});
 export const uploadSchema=z.object({id:z.string(),purpose:z.string(),status:z.string(),size:z.number(),content_type:z.string(),expires_at:z.string(),validation:metadata});
-export const roomSchema=z.object({id:z.string(),name:z.string(),description:z.string(),capacity:z.number(),hourly_minor:z.number(),min_minutes:z.number(),max_minutes:z.number(),step_minutes:z.number(),buffer_minutes:z.number(),extras:z.array(z.object({id:z.string(),name:z.string(),amount_minor:z.number(),per_hour:z.boolean(),mandatory:z.boolean()})),opening:z.array(z.object({weekday:z.number(),start_minute:z.number(),end_minute:z.number()})),timezone:z.string()});
+export const roomSchema=z.object({id:z.string(),name:z.string(),description:z.string(),capacity:z.number(),hourly_minor:z.number(),min_minutes:z.number(),max_minutes:z.number(),step_minutes:z.number(),buffer_minutes:z.number(),extras:z.array(z.object({id:z.string(),name:z.string(),amount_minor:z.number(),per_hour:z.boolean(),mandatory:z.boolean()})),opening:z.array(z.object({weekday:z.number(),start_minute:z.number(),end_minute:z.number()})),timezone:z.string(),optional_fees:z.array(z.object({id:z.string(),name:z.string()})).default([])});
 export const quoteSchema=z.object({fingerprint:z.string().optional(),currency:z.string(),total_minor:z.number(),lines:z.array(z.object({name:z.string(),amount_minor:z.number()})),policy:metadata,applied_offer:z.object({id:z.string(),name:z.string(),kind:z.literal('promo_code').optional()}).optional()});
 export const bookingSchema=z.object({id:z.string(),reference:z.string(),owner_id:z.string(),room_id:z.string(),status:z.string(),start_at:z.string(),end_at:z.string(),expires_at:z.string(),server_now:z.string(),quote:quoteSchema,payment:metadata,invoice:metadata});
 export const refundSchema=z.object({id:z.string(),booking_id:z.string(),status:z.string(),requested_minor:z.number(),approved_minor:z.number(),completion_available:z.boolean().default(false),reason:z.string(),history:z.array(metadata),policy:metadata});
@@ -17,7 +17,7 @@ export type Room=z.infer<typeof roomSchema>;
 export type Booking=z.infer<typeof bookingSchema>;
 export type Refund=z.infer<typeof refundSchema>;
 export type Quote=z.infer<typeof quoteSchema>;
-export type BookingRequest={room_id:string;start_at:string;duration_minutes:number;guests:number;services:string[];discount_code:string;quote_fingerprint?:string;idempotency_key:string};
+export type BookingRequest={room_id:string;start_at:string;duration_minutes:number;guests:number;services:string[];fee_ids?:string[];discount_code:string;quote_fingerprint?:string;idempotency_key:string};
 async function parsed<S extends z.ZodType>(schema:S,path:string,method='GET',body?:unknown):Promise<z.output<S>>{return schema.parse(await authApi.requestBusiness(path,method,body))}
 const rewardSchema=z.object({id:z.string(),name:z.string(),description:z.string(),points:z.number(),active:z.boolean(),quantity:z.number(),per_customer:z.number(),valid_from:z.string(),valid_until:z.string(),used:z.number()});
 export const offerPricingSchema=z.object({
@@ -30,7 +30,31 @@ export const offerPricingSchema=z.object({
 export type OfferPricing=z.infer<typeof offerPricingSchema>;
 type CatalogueDraft={name:string;description:string;active:boolean;pricing?:OfferPricing;image_asset?:string;code?:string};
 const catalogueRecord=z.object({id:z.string(),draft:metadata,published:metadata,room_count:z.number().optional(),usage_count:z.number().optional()});
+const commercialRuleSchema=z.object({
+ id:z.string(),name:z.string(),active:z.boolean(),starts_at:z.string(),ends_at:z.string(),
+ weekdays:z.array(z.number()),calendar:z.enum(['all','regular','holiday']),
+ start_minute:z.number(),end_minute:z.number(),minimum_minutes:z.number(),maximum_minutes:z.number(),
+});
+const rateBandSchema=commercialRuleSchema.extend({mode:z.enum(['hourly','fixed']),amount_minor:z.number(),priority:z.number()});
+const conditionalFeeSchema=commercialRuleSchema.extend({mode:z.enum(['flat','percent']),value:z.number(),mandatory:z.boolean(),minimum_guests:z.number()});
+const durationTemplateSchema=z.object({id:z.string(),name:z.string(),active:z.boolean(),min_minutes:z.number(),max_minutes:z.number(),step_minutes:z.number()});
+const commercialRoomSchema=z.object({
+ id:z.string(),name:z.string(),revision:z.string(),rate_bands:z.array(rateBandSchema).default([]),
+ conditional_fees:z.array(conditionalFeeSchema).default([]),holiday_dates:z.array(z.string()).default([]),
+ min_minutes:z.number(),max_minutes:z.number(),step_minutes:z.number(),duration_template_id:z.string().nullable().optional(),
+});
+export type RateBand=z.infer<typeof rateBandSchema>;
+export type ConditionalFee=z.infer<typeof conditionalFeeSchema>;
+export type DurationTemplate=z.infer<typeof durationTemplateSchema>;
+type CommercialChange={rooms:{id:string;revision:string}[];rate?:RateBand;fee?:ConditionalFee;duration_template_id?:string;holiday_dates?:string[]};
 export const businessApi={
+ commercialRooms:(offset:number)=>parsed(z.array(commercialRoomSchema),'/admin/commercial-rooms?offset='+offset),
+ durationTemplates:(offset:number)=>parsed(z.array(durationTemplateSchema),'/admin/duration-templates?offset='+offset),
+ saveDurationTemplate:(body:Omit<DurationTemplate,'id'>,id?:string)=>parsed(durationTemplateSchema,
+  '/admin/duration-templates'+(id?'/'+encodeURIComponent(id):''),'POST',body),
+ applyCommercialChange:(body:CommercialChange)=>parsed(z.array(commercialRoomSchema),'/admin/commercial-rooms/bulk','POST',body),
+ commercialHistory:(id:string,offset:number)=>parsed(z.array(z.object({id:z.string(),at:z.string(),before:metadata,after:metadata})),
+  '/admin/commercial-rooms/'+encodeURIComponent(id)+'/history?offset='+offset),
  paymentInstructions:()=>parsed(z.object({bank_label:z.string(),instructions:z.string(),account_reference:z.string(),currency:z.string(),simulated_only:z.boolean()}),'/payment-instructions'),
  rewards:(offset=0)=>parsed(z.array(rewardSchema),'/rewards?limit=20&offset='+offset),
  createReward:(body:unknown)=>parsed(rewardSchema,'/admin/rewards','POST',body),
@@ -95,6 +119,6 @@ export const businessApi={
  invoice:(id:string)=>authApi.businessBlob('/bookings/'+encodeURIComponent(id)+'/invoice'),
 };
 export function businessMessage(error:unknown):string{
- if(error instanceof AuthError){const messages:Record<string,string>={category_in_use:'Unassign the rooms before deactivating this category.',category_changed:'The room assignment changed. Refresh before saving.',promo_code_conflict:'This promo code is already published and active.',quote_changed:'Prices or policies changed. Check availability and accept the updated quote.',identity_required:'Complete current identity verification before booking or submitting payment.',reservation_conflict:'That room and time are reserved. Choose another slot.',hold_expired:'Your reservation expired. Select an available session again.',slip_not_ready:'Choose a cleared payment-slip document from your uploads.',document_quarantined:'This document is still quarantined and cannot be previewed.',storage_unconfigured:'Private GCS storage has not been configured.',storage_unavailable:'Private storage is unavailable. Your data has not been replaced with mock success.',refund_active:'This booking already has an active refund request.',refund_amount:'The requested amount exceeds the eligible remaining payment.',refund_state:'This refund action is not available in its current state.',outside_hours:'Choose a session within the room’s configured opening hours.',room_closed:'This room is closed on the selected date.',booking_limits:'Check the configured guest and duration limits.',invalid_request:'Check the required fields and configured limits.',documents_required:'Select your cleared front and back identity documents.',profile_incomplete:'Complete your synthetic personal profile first.',discount_invalid:'This discount code is not eligible.',upload_limit:'Finish or cancel existing uploads before adding more.',insufficient_points:'You do not have enough available points to redeem this reward.',reward_limit:'Reward stock or your redemption limit has been reached.',reward_ineligible:'This reward is not currently eligible.',configuration_required:'An administrator must save the operating policy before referral linking.',referral_too_late:'Referrals must be linked before the first booking.',referral_exists:'Your referral relationship is already recorded.',referral_cycle:'Self-referrals and circular relationships are not permitted.'};return messages[error.code]||authMessage(error)}
+ if(error instanceof AuthError){const messages:Record<string,string>={category_in_use:'Unassign the rooms before deactivating this category.',category_changed:'The room assignment changed. Refresh before saving.',promo_code_conflict:'This promo code is already published and active.',commercial_changed:'A room changed. Refresh and review all targets before applying the batch.',commercial_invalid:'Check room rule limits and overlapping rate bands.',fee_ineligible:'Remove optional fees that are unavailable for this session.',quote_changed:'Prices or policies changed. Check availability and accept the updated quote.',identity_required:'Complete current identity verification before booking or submitting payment.',reservation_conflict:'That room and time are reserved. Choose another slot.',hold_expired:'Your reservation expired. Select an available session again.',slip_not_ready:'Choose a cleared payment-slip document from your uploads.',document_quarantined:'This document is still quarantined and cannot be previewed.',storage_unconfigured:'Private GCS storage has not been configured.',storage_unavailable:'Private storage is unavailable. Your data has not been replaced with mock success.',refund_active:'This booking already has an active refund request.',refund_amount:'The requested amount exceeds the eligible remaining payment.',refund_state:'This refund action is not available in its current state.',outside_hours:'Choose a session within the room’s configured opening hours.',room_closed:'This room is closed on the selected date.',booking_limits:'Check the configured guest and duration limits.',invalid_request:'Check the required fields and configured limits.',documents_required:'Select your cleared front and back identity documents.',profile_incomplete:'Complete your synthetic personal profile first.',discount_invalid:'This discount code is not eligible.',upload_limit:'Finish or cancel existing uploads before adding more.',insufficient_points:'You do not have enough available points to redeem this reward.',reward_limit:'Reward stock or your redemption limit has been reached.',reward_ineligible:'This reward is not currently eligible.',configuration_required:'An administrator must save the operating policy before referral linking.',referral_too_late:'Referrals must be linked before the first booking.',referral_exists:'Your referral relationship is already recorded.',referral_cycle:'Self-referrals and circular relationships are not permitted.'};return messages[error.code]||authMessage(error)}
  return authMessage(error);
 }

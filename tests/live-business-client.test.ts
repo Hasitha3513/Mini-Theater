@@ -16,6 +16,14 @@ beforeEach(()=>{vi.resetAllMocks()});
 afterEach(()=>{vi.unstubAllGlobals()});
 
 describe('Live business API boundary',()=>{
+ it('passes refund and catalogue filters to the paginated backend',async()=>{
+  request.mockResolvedValueOnce([]);
+  await businessApi.refunds(true,20,{status:'APPROVED',booking_reference:'TN-fixture'});
+  expect(request).toHaveBeenLastCalledWith('/refunds?admin_view=true&limit=20&offset=20&status=APPROVED&booking_reference=TN-fixture','GET',undefined);
+  request.mockResolvedValueOnce({coverage:'REPRESENTATIVE',operational_engine_connected:false,records:[]});
+  await businessApi.catalogue('offers',20,'Summer offer');
+  expect(request).toHaveBeenLastCalledWith('/admin/catalogues/offers?limit=20&offset=20&q=Summer+offer','GET',undefined);
+ });
  it('parses canonical profile and rejects malformed authority/booking responses',async()=>{
   request.mockResolvedValueOnce(profile);
   expect((await businessApi.profile()).booking_eligible).toBe(false);
